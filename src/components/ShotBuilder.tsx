@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bookmark,
@@ -51,11 +51,27 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
   const [compareOpen, setCompareOpen] = useState(false);
   const [copyError, setCopyError] = useState('');
   const [copiedCompareModel, setCopiedCompareModel] = useState<string | null>(null);
+  const compareTriggerRef = useRef<HTMLButtonElement>(null);
+  const compareDialogRef = useRef<HTMLDivElement>(null);
+  const closeDialogRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!compareOpen) return;
+    closeDialogRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setCompareOpen(false);
+      if (event.key === 'Escape') {
+        setCompareOpen(false);
+        compareTriggerRef.current?.focus();
+        return;
+      }
+      if (event.key === 'Tab') {
+        const focusable = compareDialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])');
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -315,6 +331,7 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
                 className="btn"
                 disabled={!formatted.prompt}
                 onClick={() => setCompareOpen(true)}
+                ref={compareTriggerRef}
               >
                 <Columns size={14} /> Compare Models
               </button>
@@ -400,7 +417,7 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
           aria-label="Compare prompt across AI video models"
           onClick={() => setCompareOpen(false)}
         >
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-card" ref={compareDialogRef} onClick={(e) => e.stopPropagation()}>
             <div className="flex-between" style={{ marginBottom: '1rem' }}>
               <h2 style={{ margin: 0, fontSize: '1.2rem' }}>
                 Same Shot Formatted Across All Models
@@ -408,7 +425,9 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
-                onClick={() => setCompareOpen(false)}
+                aria-label="Close model comparison"
+                ref={closeDialogRef}
+                onClick={() => { setCompareOpen(false); compareTriggerRef.current?.focus(); }}
               >
                 <X size={16} />
               </button>
