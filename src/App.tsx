@@ -11,9 +11,10 @@ import { SampleGallery } from './components/SampleGallery';
 import { ShotBuilder } from './components/ShotBuilder';
 import { ImagePromptBuilder } from './components/ImagePromptBuilder';
 import { ImagePromptGallery } from './components/ImagePromptGallery';
+import { StoryboardBuilder } from './components/StoryboardBuilder';
 import { PromptVault, type SavedPromptItem } from './components/PromptVault';
 
-type Tab = 'dashboard' | 'gallery' | 'imageGallery' | 'studio' | 'imageStudio' | 'vault';
+type Tab = 'dashboard' | 'gallery' | 'imageGallery' | 'studio' | 'imageStudio' | 'storyboard' | 'vault';
 const VAULT_STORAGE_KEY = 'almario_studio_vault_v1';
 const LEGACY_VAULT_STORAGE_KEY = 'jmprompts_vault_v1';
 
@@ -101,6 +102,7 @@ export const App: React.FC = () => {
             <button type="button" className={`btn btn-ghost btn-sm ${tab === 'imageStudio' ? 'active' : ''}`} onClick={() => { setCreationType('image'); setTab('imageStudio'); }}>
               <ImageIcon size={15} /> Image Builder
             </button>
+            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'storyboard' ? 'active' : ''}`} onClick={() => setTab('storyboard')}><Film size={15} /> Storyboard</button>
             <button type="button" className={`btn btn-ghost btn-sm ${tab === 'vault' ? 'active' : ''}`} onClick={() => setTab('vault')}>
               <Bookmark size={15} /> Vault ({vault.length})
             </button>
@@ -115,7 +117,7 @@ export const App: React.FC = () => {
             selectedImageModel={selectedImageModel} onSelectImageModel={setSelectedImageModel}
             onOpenBuilder={() => { setCreationType('video'); setTab('studio'); }}
             onOpenImageBuilder={() => { setCreationType('image'); setTab('imageStudio'); }}
-            onOpenGallery={() => setTab('gallery')} onOpenImageGallery={() => setTab('imageGallery')} onOpenVault={() => setTab('vault')} />
+            onOpenGallery={() => setTab('gallery')} onOpenImageGallery={() => setTab('imageGallery')} onOpenStoryboard={() => setTab('storyboard')} onOpenVault={() => setTab('vault')} />
         )}
 
         {tab === 'studio' && <>
@@ -124,6 +126,8 @@ export const App: React.FC = () => {
             onChangeDraft={setDraft} onReset={() => { setDraft(EMPTY_DRAFT); setActiveSampleTitle(null); }}
             onSaveToVault={handleSaveVideo} />
         </>}
+
+        {tab === 'storyboard' && <StoryboardBuilder selectedModel={selectedModel} onSelectModel={setSelectedModel} />}
 
         {tab === 'imageGallery' && <ImagePromptGallery selectedModel={selectedImageModel} onUseExample={(example) => { setImageDraft({ ...example }); setCreationType('image'); setTab('imageStudio'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
 

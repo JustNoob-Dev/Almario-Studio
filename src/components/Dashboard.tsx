@@ -15,6 +15,7 @@ interface DashboardProps {
   onOpenImageBuilder: () => void;
   onOpenGallery: () => void;
   onOpenImageGallery: () => void;
+  onOpenStoryboard: () => void;
   onOpenVault: () => void;
 }
 
@@ -91,6 +92,11 @@ export const Dashboard: React.FC<DashboardProps> = (props) => {
               <button type="button" className="launchpad-action launchpad-action-primary" onClick={props.onOpenBuilder}>
                 <span className="launchpad-action-icon"><WandSparkles size={21} /></span>
                 <span className="launchpad-action-copy"><strong>Create a video prompt</strong><small>Turn your idea into a detailed, model-ready prompt.</small></span>
+                <ArrowRight className="launchpad-action-arrow" size={19} />
+              </button>
+              <button type="button" className="launchpad-action" onClick={props.onOpenStoryboard}>
+                <span className="launchpad-action-icon"><Film size={21} /></span>
+                <span className="launchpad-action-copy"><strong>Build a storyboard</strong><small>Plan multiple scenes and generate prompts for each shot.</small></span>
                 <ArrowRight className="launchpad-action-arrow" size={19} />
               </button>
               <button type="button" className="launchpad-action" onClick={props.onOpenGallery}>

@@ -12,17 +12,18 @@ Almario Studio is an evolving creative workspace for turning ideas into structur
 - **Idea expansion and prompt linting:** Improve rough concepts and catch common prompt issues.
 - **Cross-model comparison:** Compare how one shot is formatted for different video models.
 - **Local prompt vault:** Save and revisit prompts in the current browser.
+- **Storyboard Builder:** Create multi-scene projects, reorder shots, configure each scene, and export model-ready prompts.
 
 ## Product direction
 
 The long-term workspace is planned around:
 
 1. AI Video Prompt Builder
-2. Storyboard and scene sequencing
-3. Character consistency library
-4. UGC and advertisement workflows
-5. Prompt library and reusable creative presets
-6. Saved projects, accounts, and team workspaces
+2. Character consistency library
+3. UGC and advertisement workflows
+4. Prompt library and reusable creative presets
+5. Saved projects, accounts, and team workspaces
+6. Cloud projects and team workspaces
 
 These are product roadmap items, not claims that every module is already implemented.
 
@@ -82,3 +83,12 @@ Almario Studio now includes a dedicated image-prompt workflow alongside the vide
 - Preview prompts using the currently selected image model before opening the builder.
 - Load any example directly into the image builder for editing and saving.
 - Gallery artwork is lightweight CSS illustration; it is not a generated reference image.
+
+
+### Storyboard Builder
+- Multi-project storyboard workspace with browser-local persistence.
+- Add, rename, reorder, and remove scenes; each project retains at least one scene.
+- Per-scene duration, action, environment, camera, lens, lighting, pacing, grade, aspect ratio, audio/dialogue, and negative prompt.
+- Live prompt formatting uses the selected video model's existing prompt engine.
+- Duration reference warnings, missing-action warnings, and copy-all export.
+- Storyboard projects are stored locally in the current browser; they are not synced across devices.
