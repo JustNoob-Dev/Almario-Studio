@@ -66,3 +66,11 @@ The production build is generated in `dist/` and can be deployed to Vercel, Netl
 ## Image Prompt Builder
 
 Almario Studio now includes a dedicated image-prompt workflow alongside the video Shot Builder. Choose an image model, describe the subject, then refine visual style, composition, lighting, palette, camera details, aspect ratio, exact in-image text, and negative prompts where supported. Image and video prompts can both be saved in the local Prompt Vault.
+
+
+### Image prompt workflow refinements
+- Model-specific guidance for GPT Image, Midjourney, FLUX, Ideogram, Stable Diffusion, and Imagen.
+- A local idea-polishing helper that adds a visual-detail scaffold without requiring an API call.
+- Starter examples for product imagery, editorial portraits, poster design, anime character concepts, and landscapes.
+- Dedicated handling for Midjourney parameters, Ideogram typography emphasis, and Stable Diffusion positive/negative prompt formatting.
+- Aspect ratio guidance remains visible for models where it is configured in the generator rather than encoded in prompt text.
