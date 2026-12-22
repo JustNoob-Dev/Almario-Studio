@@ -52,12 +52,14 @@ export function createStoryboardProject(id: string, now = new Date().toISOString
 }
 export function compileStoryboard(project: StoryboardProject, modelId: VideoModelId): CompiledStoryboardScene[] {
   const model = MODEL_BY_ID[modelId];
-  const maxDuration = Number.parseInt(model.maxDuration, 10);
+  // Some models publish a duration range (for example, 2–45s). Use the upper bound.
+  const durationValues = model.maxDuration.match(/\d+/g)?.map(Number) ?? [];
+  const maxDuration = Math.max(...durationValues, 0);
   return project.scenes.map((scene) => {
     const result = buildPromptForModel(scene.draft, modelId);
     const warnings: string[] = [];
     if (!scene.draft.subjectAction.trim()) warnings.push('Add a subject and action before exporting this scene.');
-    if (scene.durationSeconds > maxDuration) warnings.push(`${model.name} is listed for up to ${model.maxDuration}; this scene is longer than that reference.`);
+    if (maxDuration > 0 && scene.durationSeconds > maxDuration) warnings.push(`${model.name} is listed for up to ${maxDuration}s; this scene is longer than that reference.`);
     if (scene.durationSeconds < 1) warnings.push('Scene duration must be at least 1 second.');
     return { sceneId: scene.id, title: scene.title, durationSeconds: scene.durationSeconds, result, warnings };
   });
