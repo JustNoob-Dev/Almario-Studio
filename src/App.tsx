@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Bookmark,
-  Clapperboard,
   Film,
-  LayoutDashboard,
   SlidersHorizontal
 } from 'lucide-react';
 import { MODEL_BY_ID, type VideoModelId } from './data/models';
@@ -122,13 +120,6 @@ export const App: React.FC = () => {
           <nav className="flex-row" aria-label="Studio views">
             <button
               type="button"
-              className={`btn btn-ghost btn-sm ${tab === 'dashboard' ? 'active' : ''}`}
-              onClick={() => setTab('dashboard')}
-            >
-              <LayoutDashboard size={15} /> Overview
-            </button>
-            <button
-              type="button"
               className={`btn btn-ghost btn-sm ${tab === 'gallery' ? 'active' : ''}`}
               onClick={() => setTab('gallery')}
             >
@@ -148,9 +139,6 @@ export const App: React.FC = () => {
             >
               <Bookmark size={15} /> Vault ({vault.length})
             </button>
-            <span className="pill pill-amber">
-              <Clapperboard size={11} /> {MODEL_BY_ID[selectedModel].name}
-            </span>
           </nav>
         </div>
       </header>
@@ -158,9 +146,8 @@ export const App: React.FC = () => {
       <main className="studio-main">
         {tab === 'dashboard' && (
           <Dashboard
-            savedPromptCount={vault.length}
-            sampleCount={SAMPLE_SHOTS.length}
-            modelCount={Object.keys(MODEL_BY_ID).length}
+            selectedModel={selectedModel}
+            onSelectModel={setSelectedModel}
             onOpenBuilder={() => setTab('studio')}
             onOpenGallery={() => setTab('gallery')}
             onOpenVault={() => setTab('vault')}

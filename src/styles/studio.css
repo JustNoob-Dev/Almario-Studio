@@ -442,49 +442,39 @@ h4,
 }
 
 
-/* Almario Studio workspace dashboard */
-.dashboard { display: grid; gap: 1.8rem; }
-.dashboard-hero {
-  position: relative; overflow: hidden; min-height: 300px; display: flex;
-  align-items: center; justify-content: space-between; gap: 2rem;
-  padding: clamp(1.5rem, 4vw, 3.2rem); border: 1px solid var(--border-amber);
-  border-radius: 16px;
-  background: radial-gradient(ellipse at 82% 45%, rgba(225,29,72,.15), transparent 34%),
-    radial-gradient(ellipse at 15% 0%, rgba(245,158,11,.13), transparent 45%), #111116;
-}
-.dashboard-hero-copy { position: relative; z-index: 2; max-width: 620px; }
-.dashboard-eyebrow { display: inline-flex; align-items: center; gap: .45rem; color: var(--amber-bright); font: 600 .7rem var(--font-mono); letter-spacing: .12em; }
-.dashboard-hero h1 { margin: .9rem 0 .65rem; font-size: clamp(2rem, 4.6vw, 3.5rem); line-height: 1.06; max-width: 650px; }
-.dashboard-hero h1 span { color: var(--amber-bright); }
-.dashboard-hero p { max-width: 540px; color: var(--text-secondary); font-size: 1rem; }
-.dashboard-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.35rem; }
-.dashboard-hero-art { position: relative; flex: 0 0 230px; height: 230px; display: grid; place-items: center; }
-.dashboard-orbit { position: absolute; width: 190px; height: 190px; border: 1px solid rgba(245,158,11,.28); border-radius: 50%; transform: rotate(-28deg) scaleY(.52); }
-.dashboard-orbit-two { width: 225px; height: 225px; border-color: rgba(225,29,72,.3); transform: rotate(42deg) scaleY(.52); }
-.dashboard-art-core { width: 104px; height: 104px; display: grid; place-items: center; border-radius: 28px; color: var(--amber-bright); background: linear-gradient(145deg,#282027,#15151b); border: 1px solid rgba(245,158,11,.45); box-shadow: 0 20px 70px rgba(0,0,0,.45); }
-.dashboard-art-tag { position: absolute; bottom: 3px; color: var(--text-muted); font: .58rem var(--font-mono); letter-spacing: .12em; white-space: nowrap; }
-.dashboard-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
-.dashboard-section-heading h2 { margin: 0 0 .15rem; font-size: 1.25rem; }
-.dashboard-section-heading p { margin: 0; font-size: .88rem; }
-.dashboard-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem; }
-.dashboard-stat { min-height: 112px; display: grid; grid-template-columns: 38px 1fr; grid-template-rows: 1fr 1fr; align-items: center; column-gap: .8rem; padding: 1rem; text-align: left; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; }
-.dashboard-stat-icon { grid-row: 1 / 3; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; color: var(--amber-bright); background: var(--amber-soft); }
-.dashboard-stat strong { align-self: end; font: 700 1.45rem var(--font-display); }
-.dashboard-stat > span:last-child { align-self: start; color: var(--text-muted); font-size: .78rem; }
-.dashboard-stat-button { width: 100%; cursor: pointer; font: inherit; }
-.dashboard-stat-button:hover { border-color: var(--border-amber); }
-.dashboard-tools { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem; }
-.dashboard-tool-card { min-height: 220px; display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; padding: 1.2rem; text-align: left; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; cursor: pointer; transition: border-color .15s ease, transform .15s ease; }
-.dashboard-tool-card:hover { border-color: var(--border-amber); transform: translateY(-2px); }
-.dashboard-tool-primary { background: linear-gradient(150deg,rgba(245,158,11,.1),var(--bg-panel) 58%); border-color: var(--border-amber); }
-.dashboard-tool-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--amber-soft); color: var(--amber-bright); }
-.dashboard-tool-kicker { margin-top: .25rem; color: var(--text-muted); font: .62rem var(--font-mono); letter-spacing: .1em; }
-.dashboard-tool-card strong { font: 600 1.05rem var(--font-display); }
-.dashboard-tool-card > span:nth-of-type(3) { color: var(--text-secondary); font-size: .82rem; line-height: 1.5; }
-.dashboard-tool-link { display: inline-flex; align-items: center; gap: .3rem; margin-top: auto; color: var(--amber-bright); font-size: .8rem; font-weight: 600; }
-@media (max-width: 760px) {
-  .dashboard-hero { min-height: 0; }
-  .dashboard-hero-art { display: none; }
-  .dashboard-stats,.dashboard-tools { grid-template-columns: 1fr; }
-  .dashboard-stat { min-height: 88px; }
+
+/* Simple creative launchpad */
+.launchpad { width: min(100%, 900px); margin: 2.3rem auto 0; display: grid; gap: 2.1rem; }
+.launchpad-intro { text-align: center; margin-bottom: .2rem; }
+.launchpad-eyebrow { display: inline-flex; align-items: center; gap: .45rem; color: var(--amber-bright); font: 600 .68rem var(--font-mono); letter-spacing: .14em; }
+.launchpad-intro h1 { margin: .75rem 0 .35rem; font-size: clamp(1.9rem,4vw,2.8rem); line-height: 1.12; }
+.launchpad-intro p { margin: 0; color: var(--text-secondary); }
+.launchpad-section { display: grid; gap: .85rem; }
+.launchpad-section-heading { display: flex; align-items: center; gap: .8rem; }
+.launchpad-step { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 9px; background: var(--amber-soft); color: var(--amber-bright); font: 600 .72rem var(--font-mono); }
+.launchpad-section-heading h2 { margin: 0; font-size: 1rem; }
+.launchpad-section-heading p { margin: .1rem 0 0; color: var(--text-muted); font-size: .8rem; }
+.launchpad-models { display: flex; flex-wrap: wrap; gap: .55rem; }
+.launchpad-model { display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; padding: .55rem .8rem; border: 1px solid var(--border-subtle); border-radius: 9px; background: var(--bg-panel); color: var(--text-secondary); font: 500 .82rem var(--font-body); cursor: pointer; transition: .15s ease; }
+.launchpad-model:hover { border-color: var(--border-amber); color: var(--text-primary); }
+.launchpad-model.active { border-color: var(--amber); background: var(--amber-soft); color: var(--amber-bright); }
+.launchpad-model-dot { width: 8px; height: 8px; border-radius: 50%; }
+.launchpad-model-check { padding-left: .25rem; color: var(--amber-bright); font-size: .68rem; }
+.launchpad-actions { display: grid; gap: .65rem; }
+.launchpad-action { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 78px; padding: 1rem 1.1rem; text-align: left; border: 1px solid var(--border-subtle); border-radius: 11px; background: var(--bg-panel); color: var(--text-primary); cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+.launchpad-action:hover { border-color: var(--border-amber); background: var(--bg-elevated); transform: translateY(-1px); }
+.launchpad-action-primary { border-color: var(--border-amber); background: linear-gradient(100deg,rgba(245,158,11,.11),var(--bg-panel) 60%); }
+.launchpad-action-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 10px; background: var(--amber-soft); color: var(--amber-bright); }
+.launchpad-action-copy { display: grid; gap: .2rem; flex: 1; }
+.launchpad-action-copy strong { font: 600 .96rem var(--font-display); }
+.launchpad-action-copy small { color: var(--text-muted); font-size: .79rem; }
+.launchpad-action-arrow { color: var(--text-muted); transition: transform .15s ease; }
+.launchpad-action:hover .launchpad-action-arrow { color: var(--amber-bright); transform: translateX(3px); }
+.launchpad-footer { margin: -.7rem 0 0; text-align: center; color: var(--text-muted); font-size: .75rem; }
+@media (max-width: 600px) {
+ .launchpad { margin-top: .8rem; gap: 1.6rem; }
+ .launchpad-models { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .launchpad-model { justify-content: flex-start; }
+ .launchpad-action { min-height: 72px; padding: .85rem; gap: .75rem; }
+ .launchpad-action-copy small { font-size: .73rem; }
 }

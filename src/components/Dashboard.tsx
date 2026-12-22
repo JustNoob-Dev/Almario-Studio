@@ -1,112 +1,65 @@
 import React from 'react';
-import {
-  ArrowUpRight,
-  Bookmark,
-  Clapperboard,
-  Film,
-  Layers3,
-  Plus,
-  Sparkles,
-  WandSparkles
-} from 'lucide-react';
+import { ArrowRight, Bookmark, Film, Sparkles, WandSparkles } from 'lucide-react';
+import { VIDEO_MODELS, type VideoModelId } from '../data/models';
 
 interface DashboardProps {
-  savedPromptCount: number;
-  sampleCount: number;
-  modelCount: number;
+  selectedModel: VideoModelId;
+  onSelectModel: (id: VideoModelId) => void;
   onOpenBuilder: () => void;
   onOpenGallery: () => void;
   onOpenVault: () => void;
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({
-  savedPromptCount,
-  sampleCount,
-  modelCount,
-  onOpenBuilder,
-  onOpenGallery,
-  onOpenVault
+  selectedModel, onSelectModel, onOpenBuilder, onOpenGallery, onOpenVault
 }) => (
-  <section className="dashboard">
-    <div className="dashboard-hero">
-      <div className="dashboard-hero-copy">
-        <span className="dashboard-eyebrow"><Sparkles size={13} /> CREATIVE WORKSPACE</span>
-        <h1>Turn your ideas into <span>cinematic scenes.</span></h1>
-        <p>
-          Build precise AI video prompts, explore visual directions, and keep
-          your creative work organized in one place.
-        </p>
-        <div className="dashboard-actions">
-          <button className="btn btn-amber" type="button" onClick={onOpenBuilder}>
-            <Plus size={16} /> Create a prompt
-          </button>
-          <button className="btn" type="button" onClick={onOpenGallery}>
-            Explore sample shots <ArrowUpRight size={15} />
-          </button>
-        </div>
-      </div>
-      <div className="dashboard-hero-art" aria-hidden="true">
-        <div className="dashboard-orbit dashboard-orbit-one" />
-        <div className="dashboard-orbit dashboard-orbit-two" />
-        <div className="dashboard-art-core"><Clapperboard size={42} /></div>
-        <span className="dashboard-art-tag">IDEA / FRAME / MOTION</span>
-      </div>
+  <section className="launchpad">
+    <div className="launchpad-intro">
+      <span className="launchpad-eyebrow"><Sparkles size={14} /> ALMARIO STUDIO</span>
+      <h1>What are we creating today?</h1>
+      <p>Choose your model, pick a starting point, and let's build.</p>
     </div>
-
-    <div className="dashboard-section-heading">
-      <div>
-        <h2>Your workspace</h2>
-        <p className="muted">A quick look at the tools available right now.</p>
+    <section className="launchpad-section" aria-labelledby="model-heading">
+      <div className="launchpad-section-heading">
+        <span className="launchpad-step">01</span>
+        <div><h2 id="model-heading">Choose your AI model</h2><p>Select the model you plan to use.</p></div>
       </div>
-    </div>
-
-    <div className="dashboard-stats">
-      <div className="dashboard-stat">
-        <span className="dashboard-stat-icon"><Layers3 size={17} /></span>
-        <strong>{modelCount}</strong>
-        <span>Video models</span>
+      <div className="launchpad-models">
+        {VIDEO_MODELS.map((model) => {
+          const active = selectedModel === model.id;
+          return <button type="button" key={model.id}
+            className={'launchpad-model' + (active ? ' active' : '')}
+            onClick={() => onSelectModel(model.id)} aria-pressed={active}>
+            <span className="launchpad-model-dot" style={{ background: model.accentColor }} />
+            <span>{model.name}</span>
+            {active && <span className="launchpad-model-check">Selected</span>}
+          </button>;
+        })}
       </div>
-      <div className="dashboard-stat">
-        <span className="dashboard-stat-icon"><Film size={17} /></span>
-        <strong>{sampleCount}</strong>
-        <span>Sample shots</span>
+    </section>
+    <section className="launchpad-section" aria-labelledby="task-heading">
+      <div className="launchpad-section-heading">
+        <span className="launchpad-step">02</span>
+        <div><h2 id="task-heading">What do you want to do?</h2><p>Your selected model will be ready in the next step.</p></div>
       </div>
-      <button className="dashboard-stat dashboard-stat-button" type="button" onClick={onOpenVault}>
-        <span className="dashboard-stat-icon"><Bookmark size={17} /></span>
-        <strong>{savedPromptCount}</strong>
-        <span>Saved prompts <ArrowUpRight size={12} /></span>
-      </button>
-    </div>
-
-    <div className="dashboard-section-heading">
-      <div>
-        <h2>Creative tools</h2>
-        <p className="muted">Start with a focused workflow. More tools will be added as the studio grows.</p>
+      <div className="launchpad-actions">
+        <button type="button" className="launchpad-action launchpad-action-primary" onClick={onOpenBuilder}>
+          <span className="launchpad-action-icon"><WandSparkles size={21} /></span>
+          <span className="launchpad-action-copy"><strong>Create a video prompt</strong><small>Turn your idea into a detailed, model-ready prompt.</small></span>
+          <ArrowRight className="launchpad-action-arrow" size={19} />
+        </button>
+        <button type="button" className="launchpad-action" onClick={onOpenGallery}>
+          <span className="launchpad-action-icon"><Film size={21} /></span>
+          <span className="launchpad-action-copy"><strong>Explore shot ideas</strong><small>Pick a cinematic starting point and make it yours.</small></span>
+          <ArrowRight className="launchpad-action-arrow" size={19} />
+        </button>
+        <button type="button" className="launchpad-action" onClick={onOpenVault}>
+          <span className="launchpad-action-icon"><Bookmark size={21} /></span>
+          <span className="launchpad-action-copy"><strong>Continue a saved prompt</strong><small>Open your saved work and keep refining it.</small></span>
+          <ArrowRight className="launchpad-action-arrow" size={19} />
+        </button>
       </div>
-    </div>
-
-    <div className="dashboard-tools">
-      <button className="dashboard-tool-card dashboard-tool-primary" type="button" onClick={onOpenBuilder}>
-        <span className="dashboard-tool-icon"><WandSparkles size={20} /></span>
-        <span className="dashboard-tool-kicker">PROMPT WORKSHOP</span>
-        <strong>AI Video Prompt Builder</strong>
-        <span>Shape camera, lighting, movement, audio, and model-specific prompt structure.</span>
-        <span className="dashboard-tool-link">Open builder <ArrowUpRight size={14} /></span>
-      </button>
-      <button className="dashboard-tool-card" type="button" onClick={onOpenGallery}>
-        <span className="dashboard-tool-icon"><Film size={20} /></span>
-        <span className="dashboard-tool-kicker">VISUAL INSPIRATION</span>
-        <strong>Sample Shot Gallery</strong>
-        <span>Browse cinematic starting points and remix a shot into your own prompt.</span>
-        <span className="dashboard-tool-link">Browse gallery <ArrowUpRight size={14} /></span>
-      </button>
-      <button className="dashboard-tool-card" type="button" onClick={onOpenVault}>
-        <span className="dashboard-tool-icon"><Bookmark size={20} /></span>
-        <span className="dashboard-tool-kicker">YOUR LIBRARY</span>
-        <strong>Prompt Vault</strong>
-        <span>Return to prompts saved in this browser and continue refining your ideas.</span>
-        <span className="dashboard-tool-link">Open vault <ArrowUpRight size={14} /></span>
-      </button>
-    </div>
+    </section>
+    <p className="launchpad-footer">Simple tools. Better prompts. Your creative flow.</p>
   </section>
 );
