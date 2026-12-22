@@ -22,6 +22,23 @@ export interface CompiledStoryboardScene {
   result: FormattedPromptResult;
   warnings: string[];
 }
+
+export function isValidStoryboardProject(value: unknown): value is StoryboardProject {
+  if (!value || typeof value !== 'object') return false;
+  const project = value as Partial<StoryboardProject>;
+  if (typeof project.id !== 'string' || typeof project.title !== 'string'
+    || typeof project.createdAt !== 'string' || typeof project.updatedAt !== 'string'
+    || !Array.isArray(project.scenes) || project.scenes.length === 0) return false;
+  return project.scenes.every((scene) => {
+    if (!scene || typeof scene !== 'object') return false;
+    const draft = scene.draft as Partial<ShotDraft> | undefined;
+    return typeof scene.id === 'string' && typeof scene.title === 'string'
+      && typeof scene.durationSeconds === 'number' && Number.isFinite(scene.durationSeconds)
+      && !!draft && ['subjectAction','environment','cameraId','lensId','lightingId','pacingId','gradeId','aspectRatio','audioCue','negativePrompt']
+        .every((key) => typeof draft[key as keyof ShotDraft] === 'string');
+  });
+}
+
 const EMPTY_DRAFT: ShotDraft = {
   subjectAction: '', environment: '', cameraId: 'dolly-in', lensId: '35mm-anamorphic',
   lightingId: 'golden-hour', pacingId: 'realtime-24', gradeId: 'kodak-film',

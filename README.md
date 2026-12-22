@@ -31,9 +31,9 @@ These are product roadmap items, not claims that every module is already impleme
 
 - React 18
 - TypeScript
-- Vite
+- Vite 8
 - Lucide React
-- Vitest
+- Vitest 5
 
 The current app is a static frontend and does not require API keys or a backend.
 
@@ -46,7 +46,7 @@ npm run dev
 
 ## Build and test
 
-Continuous integration runs `npm ci`, `npm run build`, and `npm test` on pushes to the main and feature branches and on pull requests targeting main.
+Continuous integration refreshes the npm lockfile, runs `npm ci`, enforces `npm audit --audit-level=moderate`, then runs `npm run build` and `npm test` on pushes to the main and feature branches and on pull requests targeting main.
 
 ```bash
 npm run build

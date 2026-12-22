@@ -12,10 +12,18 @@ export type SavedPromptItem =
 interface PromptVaultProps { items: SavedPromptItem[]; onLoadItem: (item: SavedPromptItem) => void; onDeleteItem: (id: string) => void; }
 export const PromptVault: React.FC<PromptVaultProps> = ({ items, onLoadItem, onDeleteItem }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyErrorId, setCopyErrorId] = useState<string | null>(null);
   const handleCopy = async (item: SavedPromptItem) => {
-    await navigator.clipboard.writeText(item.prompt);
-    setCopiedId(item.id);
-    window.setTimeout(() => setCopiedId(null), 2000);
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(item.prompt);
+      setCopyErrorId(null);
+      setCopiedId(item.id);
+      window.setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      setCopyErrorId(item.id);
+      setCopiedId(null);
+    }
   };
   if (items.length === 0) return (
     <section className="panel" style={{textAlign:'center',padding:'3rem 1.5rem'}}>
@@ -37,7 +45,7 @@ export const PromptVault: React.FC<PromptVaultProps> = ({ items, onLoadItem, onD
               <span className="faint" style={{fontSize:'.78rem'}}>{new Date(item.savedAt).toLocaleString()}</span>
             </div>
             <div className="flex-row">
-              <button type="button" className="btn btn-amber btn-sm" onClick={() => void handleCopy(item)}>{copiedId === item.id ? <Check size={13}/> : <Copy size={13}/>} {copiedId === item.id ? 'Copied' : 'Copy'}</button>
+              <button type="button" className="btn btn-amber btn-sm" onClick={() => void handleCopy(item)}>{copiedId === item.id ? <Check size={13}/> : <Copy size={13}/>} {copiedId === item.id ? 'Copied' : copyErrorId === item.id ? 'Copy unavailable' : 'Copy'}</button>
               <button type="button" className="btn btn-sm" onClick={() => onLoadItem(item)}><SlidersHorizontal size={13}/> Edit in Builder</button>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => onDeleteItem(item.id)} aria-label={`Delete ${item.title}`}><Trash2 size={14}/></button>
             </div>

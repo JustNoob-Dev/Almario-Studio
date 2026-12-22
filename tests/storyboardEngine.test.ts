@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { compileStoryboard, createStoryboardProject, createStoryboardScene, formatStoryboardForExport, type StoryboardProject } from '../src/data/storyboardEngine';
+import { compileStoryboard, createStoryboardProject, createStoryboardScene, formatStoryboardForExport, isValidStoryboardProject, type StoryboardProject } from '../src/data/storyboardEngine';
 import type { ShotDraft } from '../src/data/promptEngine';
 const draft:ShotDraft={subjectAction:'A cyclist rides through a quiet city street as rain begins to fall',environment:'A narrow old-town street at blue hour',cameraId:'tracking-side',lensId:'35mm-anamorphic',lightingId:'neon-rain',pacingId:'realtime-24',gradeId:'teal-amber',aspectRatio:'16:9',audioCue:'Soft rain and bicycle chain sounds',negativePrompt:'warped wheels'};
 const project:StoryboardProject={id:'project-1',title:'Rainy Ride',createdAt:'2026-12-23T00:00:00.000Z',updatedAt:'2026-12-23T00:00:00.000Z',scenes:[{id:'scene-1',title:'The Ride Begins',durationSeconds:8,draft}]};
 describe('storyboardEngine',()=>{
+ it('accepts a complete saved project and rejects malformed local data',()=>{expect(isValidStoryboardProject(project)).toBe(true);expect(isValidStoryboardProject({id:'broken',scenes:[{id:'scene'}]})).toBe(false);expect(isValidStoryboardProject({...project,scenes:[]})).toBe(false);});
  it('creates a project with one editable starter scene',()=>{const created=createStoryboardProject('new-id','2026-12-23T00:00:00.000Z');expect(created.id).toBe('new-id');expect(created.scenes).toHaveLength(1);expect(created.scenes[0].title).toBe('Scene 1');expect(created.scenes[0].draft.subjectAction).toBe('');});
  it('creates scene names from their sequence index',()=>{expect(createStoryboardScene('scene-2',1).title).toBe('Scene 2');});
  it('compiles each scene for the selected model',()=>{const result=compileStoryboard(project,'veo3');expect(result).toHaveLength(1);expect(result[0].result.prompt).toContain('cyclist');expect(result[0].result.negativePrompt).toContain('warped wheels');expect(result[0].warnings).toHaveLength(0);});
