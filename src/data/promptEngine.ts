@@ -97,6 +97,9 @@ export function buildPromptForModel(
     if (atmosphere) {
       sentences.push(`Illuminated by ${atmosphere}.`);
     }
+    if (model.supportsAudio && audio) {
+      sentences.push(`The soundscape includes ${audio}.`);
+    }
     prompt = sentences.map((s) => (s.endsWith('.') ? s : `${s}.`)).join(' ');
   } else if (model.promptStyle === 'structured_director') {
     // Runway Gen-4 / Hailuo style: Camera -> Subject -> Environment -> Lighting/Grade
@@ -111,6 +114,9 @@ export function buildPromptForModel(
     const look = [lighting, pacing, grade].filter(Boolean).join(', ');
     if (look) {
       lines.push(`Look: ${look}.`);
+    }
+    if (model.supportsAudio && audio) {
+      lines.push(`Audio: ${audio}.`);
     }
     prompt = lines.join('\n');
   } else {

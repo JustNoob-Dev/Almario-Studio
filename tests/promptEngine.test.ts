@@ -64,6 +64,7 @@ describe('additional video model prompt formats', () => {
     expect(res.prompt).toContain('Action:');
     expect(res.prompt).toContain('Environment:');
     expect(res.prompt).toContain('Look:');
+    expect(res.prompt).toContain('Audio: Gentle espresso steam hiss');
     expect(res.negativePrompt).toBeNull();
     expect(res.warnings.some((warning) => warning.message.includes('supports native audio'))).toBe(false);
   });
@@ -71,6 +72,7 @@ describe('additional video model prompt formats', () => {
   it('formats Muse Video 2 as natural shot prose and includes audio cues', () => {
     const res = buildPromptForModel(sampleDraft, 'muse-video-2');
     expect(res.prompt).toContain('Captured with a');
+    expect(res.prompt).toContain('The soundscape includes Gentle espresso steam hiss');
     expect(res.negativePrompt).toBeNull();
     expect(res.prompt).not.toContain('Audio:');
     expect(res.warnings.some((warning) => warning.message.includes('does not natively generate'))).toBe(false);
