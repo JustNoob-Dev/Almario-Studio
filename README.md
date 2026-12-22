@@ -74,3 +74,11 @@ Almario Studio now includes a dedicated image-prompt workflow alongside the vide
 - Starter examples for product imagery, editorial portraits, poster design, anime character concepts, and landscapes.
 - Dedicated handling for Midjourney parameters, Ideogram typography emphasis, and Stable Diffusion positive/negative prompt formatting.
 - Aspect ratio guidance remains visible for models where it is configured in the generator rather than encoded in prompt text.
+
+
+### Image Prompt Gallery
+- Dedicated searchable gallery for image prompt starter ideas.
+- Filter by product, portrait, graphic design, illustration, and environment categories.
+- Preview prompts using the currently selected image model before opening the builder.
+- Load any example directly into the image builder for editing and saving.
+- Gallery artwork is lightweight CSS illustration; it is not a generated reference image.
