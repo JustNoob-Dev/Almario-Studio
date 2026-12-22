@@ -61,3 +61,8 @@ The production build is generated in `dist/` and can be deployed to Vercel, Netl
 - Keep model-specific behavior isolated and testable.
 - Preserve users' locally saved work when changing storage or branding.
 - Add backend services only when a feature genuinely requires them.
+
+
+## Image Prompt Builder
+
+Almario Studio now includes a dedicated image-prompt workflow alongside the video Shot Builder. Choose an image model, describe the subject, then refine visual style, composition, lighting, palette, camera details, aspect ratio, exact in-image text, and negative prompts where supported. Image and video prompts can both be saved in the local Prompt Vault.

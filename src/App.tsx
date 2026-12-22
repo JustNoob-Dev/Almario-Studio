@@ -1,142 +1,105 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Bookmark,
-  Film,
-  SlidersHorizontal
-} from 'lucide-react';
+import { Bookmark, Film, Image as ImageIcon, SlidersHorizontal } from 'lucide-react';
 import { MODEL_BY_ID, type VideoModelId } from './data/models';
+import { IMAGE_MODEL_BY_ID, type ImageModelId } from './data/imageModels';
 import { SAMPLE_SHOTS, type SampleShot } from './data/samples';
 import type { ShotDraft } from './data/promptEngine';
-import { Dashboard } from './components/Dashboard';
+import type { ImagePromptDraft } from './data/imagePromptEngine';
+import { Dashboard, type CreationType } from './components/Dashboard';
 import { ModelSelector } from './components/ModelSelector';
 import { SampleGallery } from './components/SampleGallery';
 import { ShotBuilder } from './components/ShotBuilder';
+import { ImagePromptBuilder } from './components/ImagePromptBuilder';
 import { PromptVault, type SavedPromptItem } from './components/PromptVault';
 
-type Tab = 'dashboard' | 'gallery' | 'studio' | 'vault';
-
+type Tab = 'dashboard' | 'gallery' | 'studio' | 'imageStudio' | 'vault';
 const VAULT_STORAGE_KEY = 'almario_studio_vault_v1';
 const LEGACY_VAULT_STORAGE_KEY = 'jmprompts_vault_v1';
 
 const EMPTY_DRAFT: ShotDraft = {
-  subjectAction: '',
-  environment: '',
-  cameraId: 'dolly-in',
-  lensId: '35mm-anamorphic',
-  lightingId: 'golden-hour',
-  pacingId: 'realtime-24',
-  gradeId: 'kodak-film',
-  aspectRatio: '16:9',
-  audioCue: '',
-  negativePrompt: ''
+  subjectAction: '', environment: '', cameraId: 'dolly-in', lensId: '35mm-anamorphic',
+  lightingId: 'golden-hour', pacingId: 'realtime-24', gradeId: 'kodak-film',
+  aspectRatio: '16:9', audioCue: '', negativePrompt: ''
 };
-
+const EMPTY_IMAGE_DRAFT: ImagePromptDraft = {
+  subject: '', visualStyle: 'photorealistic', composition: 'rule-of-thirds',
+  lighting: 'soft-natural', colorPalette: '', cameraDetails: '', aspectRatio: '1:1',
+  textInImage: '', negativePrompt: ''
+};
 function sampleToDraft(sample: SampleShot): ShotDraft {
   return {
-    subjectAction: sample.subjectAction,
-    environment: sample.environment,
-    cameraId: sample.cameraId,
-    lensId: sample.lensId,
-    lightingId: sample.lightingId,
-    pacingId: sample.pacingId,
-    gradeId: sample.gradeId,
-    aspectRatio: sample.aspectRatio,
-    audioCue: sample.audioCue,
+    subjectAction: sample.subjectAction, environment: sample.environment, cameraId: sample.cameraId,
+    lensId: sample.lensId, lightingId: sample.lightingId, pacingId: sample.pacingId,
+    gradeId: sample.gradeId, aspectRatio: sample.aspectRatio, audioCue: sample.audioCue,
     negativePrompt: sample.negativePrompt
   };
 }
 
 export const App: React.FC = () => {
   const [tab, setTab] = useState<Tab>('dashboard');
+  const [creationType, setCreationType] = useState<CreationType>('video');
   const [selectedModel, setSelectedModel] = useState<VideoModelId>('veo3');
+  const [selectedImageModel, setSelectedImageModel] = useState<ImageModelId>('gpt-image');
   const [draft, setDraft] = useState<ShotDraft>(() => sampleToDraft(SAMPLE_SHOTS[0]));
-  const [activeSampleTitle, setActiveSampleTitle] = useState<string | null>(
-    SAMPLE_SHOTS[0].title
-  );
+  const [imageDraft, setImageDraft] = useState<ImagePromptDraft>(EMPTY_IMAGE_DRAFT);
+  const [activeSampleTitle, setActiveSampleTitle] = useState<string | null>(SAMPLE_SHOTS[0].title);
   const [vault, setVault] = useState<SavedPromptItem[]>(() => {
     try {
-      const raw =
-        localStorage.getItem(VAULT_STORAGE_KEY) ??
-        localStorage.getItem(LEGACY_VAULT_STORAGE_KEY);
+      const raw = localStorage.getItem(VAULT_STORAGE_KEY) ?? localStorage.getItem(LEGACY_VAULT_STORAGE_KEY);
       return raw ? (JSON.parse(raw) as SavedPromptItem[]) : [];
-    } catch {
-      return [];
-    }
+    } catch { return []; }
   });
 
   useEffect(() => {
-    try {
-      localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(vault));
-    } catch {
-      // Ignore browser storage quota and privacy-mode errors.
-    }
+    try { localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(vault)); } catch { /* Ignore storage errors. */ }
   }, [vault]);
 
   const handleRemixSample = (sample: SampleShot) => {
     setDraft(sampleToDraft(sample));
     setActiveSampleTitle(sample.title);
+    setCreationType('video');
     setTab('studio');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSaveToVault = (
-    title: string,
-    prompt: string,
-    negativePrompt: string | null
-  ) => {
-    const newItem: SavedPromptItem = {
-      id: crypto.randomUUID(),
-      title,
-      modelId: selectedModel,
-      prompt,
-      negativePrompt,
-      draft: { ...draft },
-      savedAt: new Date().toISOString()
+  const handleSaveVideo = (title: string, prompt: string, negativePrompt: string | null) => {
+    const item: SavedPromptItem = {
+      id: crypto.randomUUID(), kind: 'video', title, modelId: selectedModel, prompt,
+      negativePrompt, draft: { ...draft }, savedAt: new Date().toISOString()
     };
-    setVault((prev) => [newItem, ...prev]);
+    setVault((prev) => [item, ...prev]);
+  };
+
+  const handleSaveImage = (title: string, prompt: string, negativePrompt: string | null) => {
+    const item: SavedPromptItem = {
+      id: crypto.randomUUID(), kind: 'image', title, modelId: selectedImageModel, prompt,
+      negativePrompt, imageDraft: { ...imageDraft }, savedAt: new Date().toISOString()
+    };
+    setVault((prev) => [item, ...prev]);
   };
 
   return (
     <div className="studio-shell">
       <header className="studio-header">
         <div className="studio-header-inner">
-          <button
-            type="button"
-            className="brand-btn"
-            onClick={() => setTab('dashboard')}
-            aria-label="Almario Studio home"
-          >
+          <button type="button" className="brand-btn" onClick={() => setTab('dashboard')} aria-label="Almario Studio home">
             <span className="brand-icon" aria-hidden="true">AS</span>
             <div style={{ textAlign: 'left' }}>
-              <div className="font-display" style={{ fontSize: '1.15rem', fontWeight: 700 }}>
-                Almario Studio
-              </div>
-              <div className="faint" style={{ fontSize: '0.74rem' }}>
-                Your creative AI workspace
-              </div>
+              <div className="font-display" style={{ fontSize: '1.15rem', fontWeight: 700 }}>Almario Studio</div>
+              <div className="faint" style={{ fontSize: '0.74rem' }}>Your creative AI workspace</div>
             </div>
           </button>
-
           <nav className="flex-row" aria-label="Studio views">
-            <button
-              type="button"
-              className={`btn btn-ghost btn-sm ${tab === 'gallery' ? 'active' : ''}`}
-              onClick={() => setTab('gallery')}
-            >
+            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'gallery' ? 'active' : ''}`} onClick={() => setTab('gallery')}>
               <Film size={15} /> Sample Gallery
             </button>
-            <button
-              type="button"
-              className={`btn btn-ghost btn-sm ${tab === 'studio' ? 'active' : ''}`}
-              onClick={() => setTab('studio')}
-            >
-              <SlidersHorizontal size={15} /> Shot Builder
+            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'studio' ? 'active' : ''}`} onClick={() => { setCreationType('video'); setTab('studio'); }}>
+              <SlidersHorizontal size={15} /> Video Builder
             </button>
-            <button
-              type="button"
-              className={`btn btn-ghost btn-sm ${tab === 'vault' ? 'active' : ''}`}
-              onClick={() => setTab('vault')}
-            >
+            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'imageStudio' ? 'active' : ''}`} onClick={() => { setCreationType('image'); setTab('imageStudio'); }}>
+              <ImageIcon size={15} /> Image Builder
+            </button>
+            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'vault' ? 'active' : ''}`} onClick={() => setTab('vault')}>
               <Bookmark size={15} /> Vault ({vault.length})
             </button>
           </nav>
@@ -145,56 +108,49 @@ export const App: React.FC = () => {
 
       <main className="studio-main">
         {tab === 'dashboard' && (
-          <Dashboard
-            selectedModel={selectedModel}
-            onSelectModel={setSelectedModel}
-            onOpenBuilder={() => setTab('studio')}
-            onOpenGallery={() => setTab('gallery')}
-            onOpenVault={() => setTab('vault')}
-          />
+          <Dashboard creationType={creationType} onChangeCreationType={setCreationType}
+            selectedModel={selectedModel} onSelectModel={setSelectedModel}
+            selectedImageModel={selectedImageModel} onSelectImageModel={setSelectedImageModel}
+            onOpenBuilder={() => { setCreationType('video'); setTab('studio'); }}
+            onOpenImageBuilder={() => { setCreationType('image'); setTab('imageStudio'); }}
+            onOpenGallery={() => setTab('gallery')} onOpenVault={() => setTab('vault')} />
         )}
 
-        {tab !== 'dashboard' && (
-          <ModelSelector
-            selectedModel={selectedModel}
-            onSelect={setSelectedModel}
-          />
+        {tab === 'studio' && <>
+          <ModelSelector selectedModel={selectedModel} onSelect={setSelectedModel} />
+          <ShotBuilder selectedModel={selectedModel} draft={draft} activeSampleTitle={activeSampleTitle}
+            onChangeDraft={setDraft} onReset={() => { setDraft(EMPTY_DRAFT); setActiveSampleTitle(null); }}
+            onSaveToVault={handleSaveVideo} />
+        </>}
+
+        {tab === 'imageStudio' && (
+          <ImagePromptBuilder selectedModel={selectedImageModel} onSelectModel={setSelectedImageModel}
+            draft={imageDraft} onChangeDraft={setImageDraft}
+            onReset={() => setImageDraft(EMPTY_IMAGE_DRAFT)} onSaveToVault={handleSaveImage} />
         )}
 
-        {tab === 'gallery' && (
-          <SampleGallery
-            selectedModel={selectedModel}
-            onRemixSample={handleRemixSample}
-          />
-        )}
-
-        {tab === 'studio' && (
-          <ShotBuilder
-            selectedModel={selectedModel}
-            draft={draft}
-            activeSampleTitle={activeSampleTitle}
-            onChangeDraft={setDraft}
-            onReset={() => {
-              setDraft(EMPTY_DRAFT);
-              setActiveSampleTitle(null);
-            }}
-            onSaveToVault={handleSaveToVault}
-          />
-        )}
+        {tab === 'gallery' && <>
+          <ModelSelector selectedModel={selectedModel} onSelect={setSelectedModel} />
+          <SampleGallery selectedModel={selectedModel} onRemixSample={handleRemixSample} />
+        </>}
 
         {tab === 'vault' && (
-          <PromptVault
-            items={vault}
+          <PromptVault items={vault}
             onLoadItem={(item) => {
-              setSelectedModel(item.modelId);
-              setDraft(item.draft);
-              setActiveSampleTitle(item.title);
-              setTab('studio');
+              if (item.kind === 'image') {
+                setSelectedImageModel(item.modelId);
+                setImageDraft(item.imageDraft);
+                setCreationType('image');
+                setTab('imageStudio');
+              } else {
+                setSelectedModel(item.modelId);
+                setDraft(item.draft);
+                setActiveSampleTitle(item.title);
+                setCreationType('video');
+                setTab('studio');
+              }
             }}
-            onDeleteItem={(id) =>
-              setVault((prev) => prev.filter((item) => item.id !== id))
-            }
-          />
+            onDeleteItem={(id) => setVault((prev) => prev.filter((item) => item.id !== id))} />
         )}
       </main>
     </div>

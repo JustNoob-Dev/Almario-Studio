@@ -478,3 +478,21 @@ h4,
  .launchpad-action { min-height: 72px; padding: .85rem; gap: .75rem; }
  .launchpad-action-copy small { font-size: .73rem; }
 }
+
+/* Image prompt workflow */
+.launchpad-format-switch { display:flex; gap:.65rem; }
+.launchpad-format { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-height:44px; padding:.65rem 1rem; border:1px solid var(--border-subtle); border-radius:9px; background:var(--bg-panel); color:var(--text-secondary); font:600 .88rem var(--font-body); cursor:pointer; transition:.15s ease; }
+.launchpad-format:hover { border-color:var(--border-amber); color:var(--text-primary); }
+.launchpad-format.active { border-color:var(--amber); background:var(--amber-soft); color:var(--amber-bright); }
+.image-builder { display:grid; gap:1.1rem; }
+.image-builder-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin:.3rem 0 .2rem; }
+.image-builder-heading h1 { margin:.45rem 0 .2rem; font-size:clamp(1.6rem,3vw,2.1rem); }
+.image-builder-heading p { margin:0; font-size:.88rem; }
+.image-model-picker { display:grid; gap:.8rem; }
+.image-fields { display:flex; flex-direction:column; gap:1.15rem; }
+@media (max-width:600px) {
+ .launchpad-format-switch { display:grid; grid-template-columns:1fr 1fr; }
+ .launchpad-format { padding:.6rem .5rem; font-size:.8rem; }
+ .image-builder-heading { align-items:flex-start; }
+ .image-model-picker .launchpad-models { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
