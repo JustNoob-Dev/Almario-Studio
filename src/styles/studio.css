@@ -589,3 +589,5 @@ h4,
 .storyboard-delete-confirm{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.35rem .5rem;border:1px solid var(--border-subtle);border-radius:9px;background:var(--bg-inset);font-size:.75rem}
 .storyboard-status{display:grid;gap:.25rem}
 .storyboard-error{color:#fbbf24;font-size:.75rem}
+
+.copy-feedback-error,.image-copy-error{margin:.55rem 0 0;color:#fbbf24;font-size:.78rem;line-height:1.45}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Bookmark,
@@ -26,6 +26,7 @@ import {
   expandRoughIdea,
   type ShotDraft
 } from '../data/promptEngine';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 interface ShotBuilderProps {
   selectedModel: VideoModelId;
@@ -48,6 +49,17 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
   const [copiedNeg, setCopiedNeg] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [copyError, setCopyError] = useState('');
+  const [copiedCompareModel, setCopiedCompareModel] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!compareOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setCompareOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [compareOpen]);
 
   const model = MODEL_BY_ID[selectedModel];
   const formatted = buildPromptForModel(draft, selectedModel);
@@ -72,14 +84,18 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
 
   const handleCopyPrompt = async () => {
     if (!formatted.prompt) return;
-    await navigator.clipboard.writeText(formatted.prompt);
+    const success = await copyTextToClipboard(formatted.prompt);
+    if (!success) { setCopyError('Clipboard access was blocked. Select the prompt text and copy it manually.'); return; }
+    setCopyError('');
     setCopiedMain(true);
     setTimeout(() => setCopiedMain(false), 2000);
   };
 
   const handleCopyNeg = async () => {
     if (!formatted.negativePrompt) return;
-    await navigator.clipboard.writeText(formatted.negativePrompt);
+    const success = await copyTextToClipboard(formatted.negativePrompt);
+    if (!success) { setCopyError('Clipboard access was blocked. Select the negative prompt and copy it manually.'); return; }
+    setCopyError('');
     setCopiedNeg(true);
     setTimeout(() => setCopiedNeg(false), 2000);
   };
@@ -304,6 +320,8 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
               </button>
             </div>
 
+            {copyError && <p className="copy-feedback-error" role="status" aria-live="polite">{copyError}</p>}
+
             {/* Negative Prompt Output */}
             {formatted.negativePrompt && (
               <div style={{ marginTop: '1rem', paddingTop: '0.9rem', borderTop: '1px solid var(--border-subtle)' }}>
@@ -412,9 +430,9 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
                       <button
                         type="button"
                         className="btn btn-sm"
-                        onClick={() => void navigator.clipboard.writeText(res.prompt)}
+                        onClick={async () => { const success = await copyTextToClipboard(res.prompt); setCopiedCompareModel(success ? m.id : null); setCopyError(success ? '' : 'Clipboard access was blocked. Select the prompt text and copy it manually.'); }}
                       >
-                        <Copy size={12} /> Copy
+                        {copiedCompareModel === m.id ? <Check size={12} /> : <Copy size={12} />} {copiedCompareModel === m.id ? 'Copied' : 'Copy'}
                       </button>
                     </div>
                     <div className="font-mono" style={{ fontSize: '0.8rem', whiteSpace: 'pre-wrap' }}>

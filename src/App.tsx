@@ -5,6 +5,7 @@ import type { ImageModelId } from './data/imageModels';
 import { SAMPLE_SHOTS, type SampleShot } from './data/samples';
 import type { ShotDraft } from './data/promptEngine';
 import type { ImagePromptDraft } from './data/imagePromptEngine';
+import { parseSavedPrompts } from './data/vaultStorage';
 import { Dashboard, type CreationType } from './components/Dashboard';
 import { ModelSelector } from './components/ModelSelector';
 import { SampleGallery } from './components/SampleGallery';
@@ -17,6 +18,7 @@ import { PromptVault, type SavedPromptItem } from './components/PromptVault';
 type Tab = 'dashboard' | 'gallery' | 'imageGallery' | 'studio' | 'imageStudio' | 'storyboard' | 'vault';
 const VAULT_STORAGE_KEY = 'almario_studio_vault_v1';
 const LEGACY_VAULT_STORAGE_KEY = 'jmprompts_vault_v1';
+const makeId = () => globalThis.crypto?.randomUUID?.() ?? `prompt-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 const EMPTY_DRAFT: ShotDraft = {
   subjectAction: '', environment: '', cameraId: 'dolly-in', lensId: '35mm-anamorphic',
@@ -48,7 +50,7 @@ export const App: React.FC = () => {
   const [vault, setVault] = useState<SavedPromptItem[]>(() => {
     try {
       const raw = localStorage.getItem(VAULT_STORAGE_KEY) ?? localStorage.getItem(LEGACY_VAULT_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as SavedPromptItem[]) : [];
+      return parseSavedPrompts(raw);
     } catch { return []; }
   });
 
@@ -66,7 +68,7 @@ export const App: React.FC = () => {
 
   const handleSaveVideo = (title: string, prompt: string, negativePrompt: string | null) => {
     const item: SavedPromptItem = {
-      id: crypto.randomUUID(), kind: 'video', title, modelId: selectedModel, prompt,
+      id: makeId(), kind: 'video', title, modelId: selectedModel, prompt,
       negativePrompt, draft: { ...draft }, savedAt: new Date().toISOString()
     };
     setVault((prev) => [item, ...prev]);
@@ -74,7 +76,7 @@ export const App: React.FC = () => {
 
   const handleSaveImage = (title: string, prompt: string, negativePrompt: string | null) => {
     const item: SavedPromptItem = {
-      id: crypto.randomUUID(), kind: 'image', title, modelId: selectedImageModel, prompt,
+      id: makeId(), kind: 'image', title, modelId: selectedImageModel, prompt,
       negativePrompt, imageDraft: { ...imageDraft }, savedAt: new Date().toISOString()
     };
     setVault((prev) => [item, ...prev]);

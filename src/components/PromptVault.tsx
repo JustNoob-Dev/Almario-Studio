@@ -4,6 +4,7 @@ import { MODEL_BY_ID, type VideoModelId } from '../data/models';
 import { IMAGE_MODEL_BY_ID, type ImageModelId } from '../data/imageModels';
 import type { ShotDraft } from '../data/promptEngine';
 import type { ImagePromptDraft } from '../data/imagePromptEngine';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 export type SavedPromptItem =
   | { id: string; kind: 'video'; title: string; modelId: VideoModelId; prompt: string; negativePrompt: string | null; draft: ShotDraft; savedAt: string }
@@ -15,8 +16,7 @@ export const PromptVault: React.FC<PromptVaultProps> = ({ items, onLoadItem, onD
   const [copyErrorId, setCopyErrorId] = useState<string | null>(null);
   const handleCopy = async (item: SavedPromptItem) => {
     try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(item.prompt);
+      if (!await copyTextToClipboard(item.prompt)) throw new Error('Clipboard unavailable');
       setCopyErrorId(null);
       setCopiedId(item.id);
       window.setTimeout(() => setCopiedId(null), 2000);
@@ -50,7 +50,7 @@ export const PromptVault: React.FC<PromptVaultProps> = ({ items, onLoadItem, onD
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => onDeleteItem(item.id)} aria-label={`Delete ${item.title}`}><Trash2 size={14}/></button>
             </div>
           </div>
-          <div className="font-mono muted" style={{fontSize:'.82rem',whiteSpace:'pre-wrap',background:'var(--bg-inset)',padding:'.75rem .9rem',borderRadius:'8px',border:'1px solid var(--border-subtle)'}}>{item.prompt}</div>
+          {copyErrorId === item.id && <p role="status" aria-live="polite" className="copy-feedback-error">Clipboard access was blocked. Select the prompt text and copy it manually.</p>}<div className="font-mono muted" style={{fontSize:'.82rem',whiteSpace:'pre-wrap',background:'var(--bg-inset)',padding:'.75rem .9rem',borderRadius:'8px',border:'1px solid var(--border-subtle)'}}>{item.prompt}</div>
         </article>;
       })}
     </div>
