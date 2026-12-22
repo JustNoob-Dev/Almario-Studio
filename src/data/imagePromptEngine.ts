@@ -33,17 +33,24 @@ export function buildImagePrompt(draft: ImagePromptDraft, modelId: ImageModelId)
   ].filter(Boolean);
 
   let prompt = parts.join(' ');
-  if (model.promptStyle === 'parameterized' && prompt) {
-    prompt += ` --ar ${draft.aspectRatio || '1:1'}`;
-  } else if (model.promptStyle === 'tag-based' && prompt) {
-    prompt = prompt.replace(/\bVisual style:\s*/i, '').replace(/\bComposition:\s*/i, '').replace(/\bLighting:\s*/i, '');
-  } else if (model.promptStyle === 'typographic' && draft.textInImage.trim()) {
-    prompt += ' Clear, legible typography with intentional hierarchy and clean letterforms.';
-  }
-
   const negativePrompt = model.supportsNegativePrompt
     ? (draft.negativePrompt.trim() || model.defaultNegative)
     : null;
+
+  if (model.promptStyle === 'parameterized' && prompt) {
+    prompt += ` --ar ${draft.aspectRatio || '1:1'}`;
+    if (negativePrompt) prompt += ` --no ${negativePrompt.split(',').map((term) => term.trim()).filter(Boolean).join(', ')}`;
+  } else if (model.promptStyle === 'tag-based' && prompt) {
+    prompt = prompt
+      .replace(/\bVisual style:\s*/i, '')
+      .replace(/\bComposition:\s*/i, '')
+      .replace(/\bLighting:\s*/i, '')
+      .replace(/\.\s+/g, ', ')
+      .replace(/\.$/, '');
+  } else if (model.promptStyle === 'typographic' && draft.textInImage.trim()) {
+    prompt += ' Clear, legible typography with intentional hierarchy and clean letterforms. Preserve the exact wording.';
+  }
+
   return {
     modelId, prompt, negativePrompt,
     wordCount: prompt ? prompt.split(/\s+/).filter(Boolean).length : 0,

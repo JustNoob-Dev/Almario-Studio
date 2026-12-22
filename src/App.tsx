@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Bookmark, Film, Image as ImageIcon, SlidersHorizontal } from 'lucide-react';
-import { MODEL_BY_ID, type VideoModelId } from './data/models';
-import { IMAGE_MODEL_BY_ID, type ImageModelId } from './data/imageModels';
+import type { VideoModelId } from './data/models';
+import type { ImageModelId } from './data/imageModels';
 import { SAMPLE_SHOTS, type SampleShot } from './data/samples';
 import type { ShotDraft } from './data/promptEngine';
 import type { ImagePromptDraft } from './data/imagePromptEngine';
