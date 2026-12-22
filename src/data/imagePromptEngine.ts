@@ -22,7 +22,7 @@ export interface FormattedImagePrompt {
 export function buildImagePrompt(draft: ImagePromptDraft, modelId: ImageModelId): FormattedImagePrompt {
   const model = IMAGE_MODEL_BY_ID[modelId];
   const subject = draft.subject.trim();
-  const parts = [
+  const parts = subject ? [
     subject,
     draft.visualStyle ? `Visual style: ${draft.visualStyle}.` : '',
     draft.composition ? `Composition: ${draft.composition.replace(/-/g, ' ')}.` : '',
@@ -30,7 +30,7 @@ export function buildImagePrompt(draft: ImagePromptDraft, modelId: ImageModelId)
     draft.colorPalette.trim() ? `Color palette: ${draft.colorPalette.trim()}.` : '',
     draft.cameraDetails.trim() ? `Camera and detail: ${draft.cameraDetails.trim()}.` : '',
     draft.textInImage.trim() ? `Exact visible text: "${draft.textInImage.trim()}". Preserve spelling and layout.` : ''
-  ].filter(Boolean);
+  ].filter(Boolean) : [];
 
   let prompt = parts.join(' ');
   const negativePrompt = model.supportsNegativePrompt
