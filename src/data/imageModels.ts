@@ -1,23 +1,15 @@
 export type ImageModelId = 'gpt-image' | 'midjourney' | 'flux' | 'ideogram' | 'stable-diffusion' | 'imagen';
-
 export interface ImageModelSpec {
-  id: ImageModelId;
-  name: string;
-  vendor: string;
-  tagline: string;
+  id: ImageModelId; name: string; vendor: string; tagline: string;
   promptStyle: 'natural' | 'parameterized' | 'descriptive' | 'typographic' | 'tag-based';
-  supportsNegativePrompt: boolean;
-  defaultNegative: string;
-  accentColor: string;
+  supportsNegativePrompt: boolean; defaultNegative: string; accentColor: string; promptGuidance: string;
 }
-
 export const IMAGE_MODELS: ImageModelSpec[] = [
-  { id: 'gpt-image', name: 'GPT Image', vendor: 'OpenAI', tagline: 'Natural-language image direction and precise visual editing', promptStyle: 'natural', supportsNegativePrompt: false, defaultNegative: '', accentColor: '#38bdf8' },
-  { id: 'midjourney', name: 'Midjourney', vendor: 'Midjourney', tagline: 'Art direction, stylized imagery, and visual exploration', promptStyle: 'parameterized', supportsNegativePrompt: true, defaultNegative: 'text, watermark, logo, blurry details', accentColor: '#a78bfa' },
-  { id: 'flux', name: 'FLUX', vendor: 'Black Forest Labs', tagline: 'Detailed photorealism, materials, and coherent compositions', promptStyle: 'descriptive', supportsNegativePrompt: false, defaultNegative: '', accentColor: '#34d399' },
-  { id: 'ideogram', name: 'Ideogram', vendor: 'Ideogram', tagline: 'Typography-aware layouts, posters, and graphic design', promptStyle: 'typographic', supportsNegativePrompt: true, defaultNegative: 'misspelled text, clutter, watermark', accentColor: '#fb7185' },
-  { id: 'stable-diffusion', name: 'Stable Diffusion', vendor: 'Stability AI', tagline: 'Flexible prompt weighting and negative-prompt control', promptStyle: 'tag-based', supportsNegativePrompt: true, defaultNegative: 'low quality, blurry, distorted anatomy, watermark', accentColor: '#f59e0b' },
-  { id: 'imagen', name: 'Imagen', vendor: 'Google', tagline: 'Natural visual descriptions and polished photorealistic scenes', promptStyle: 'natural', supportsNegativePrompt: false, defaultNegative: '', accentColor: '#f472b6' }
+  { id:'gpt-image', name:'GPT Image', vendor:'OpenAI', tagline:'Natural-language direction for detailed images and visual edits', promptStyle:'natural', supportsNegativePrompt:false, defaultNegative:'', accentColor:'#38bdf8', promptGuidance:'Use clear natural language. Describe the subject, its relationship to the scene, composition, lighting, and any exact text. Set the aspect ratio in the generator.' },
+  { id:'midjourney', name:'Midjourney', vendor:'Midjourney', tagline:'Art direction, stylized imagery, and visual exploration', promptStyle:'parameterized', supportsNegativePrompt:true, defaultNegative:'watermark, unwanted text, blurry details', accentColor:'#a78bfa', promptGuidance:'Uses a compact descriptive prompt with Midjourney parameters appended. The selected aspect ratio becomes --ar, and exclusions are added with --no.' },
+  { id:'flux', name:'FLUX', vendor:'Black Forest Labs', tagline:'Detailed visual descriptions, materials, and coherent compositions', promptStyle:'descriptive', supportsNegativePrompt:false, defaultNegative:'', accentColor:'#34d399', promptGuidance:'Prioritizes a coherent natural-language description. Be specific about objects, spatial relationships, materials, textures, and intended visual result. Set the aspect ratio in the generator.' },
+  { id:'ideogram', name:'Ideogram', vendor:'Ideogram', tagline:'Typography-aware layouts, posters, and graphic design', promptStyle:'typographic', supportsNegativePrompt:true, defaultNegative:'misspelled text, clutter, watermark', accentColor:'#fb7185', promptGuidance:'For designs with text, put the exact wording in the text field. The prompt emphasizes spelling, legibility, hierarchy, and placement. Review generated text before using it.' },
+  { id:'stable-diffusion', name:'Stable Diffusion', vendor:'Stability AI', tagline:'Flexible descriptive prompts with a separate negative prompt', promptStyle:'tag-based', supportsNegativePrompt:true, defaultNegative:'low quality, blurry, distorted anatomy, watermark', accentColor:'#f59e0b', promptGuidance:'Creates a concise comma-separated positive prompt and keeps exclusions in a separate negative-prompt field. Check how your chosen checkpoint interprets tags.' },
+  { id:'imagen', name:'Imagen', vendor:'Google', tagline:'Natural visual descriptions and polished image concepts', promptStyle:'natural', supportsNegativePrompt:false, defaultNegative:'', accentColor:'#f472b6', promptGuidance:'Use a direct, well-structured description with a clear subject and visual intent. Keep exact text in its own field and set the aspect ratio in the generator.' }
 ];
-
 export const IMAGE_MODEL_BY_ID = Object.fromEntries(IMAGE_MODELS.map((model) => [model.id, model])) as Record<ImageModelId, ImageModelSpec>;
