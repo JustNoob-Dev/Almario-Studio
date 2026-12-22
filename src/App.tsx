@@ -1,14 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { Bookmark, Clapperboard, Film, SlidersHorizontal } from 'lucide-react';
+import {
+  Bookmark,
+  Clapperboard,
+  Film,
+  LayoutDashboard,
+  SlidersHorizontal
+} from 'lucide-react';
 import { MODEL_BY_ID, type VideoModelId } from './data/models';
 import { SAMPLE_SHOTS, type SampleShot } from './data/samples';
 import type { ShotDraft } from './data/promptEngine';
+import { Dashboard } from './components/Dashboard';
 import { ModelSelector } from './components/ModelSelector';
 import { SampleGallery } from './components/SampleGallery';
 import { ShotBuilder } from './components/ShotBuilder';
 import { PromptVault, type SavedPromptItem } from './components/PromptVault';
 
-type Tab = 'gallery' | 'studio' | 'vault';
+type Tab = 'dashboard' | 'gallery' | 'studio' | 'vault';
 
 const VAULT_STORAGE_KEY = 'almario_studio_vault_v1';
 const LEGACY_VAULT_STORAGE_KEY = 'jmprompts_vault_v1';
@@ -42,7 +49,7 @@ function sampleToDraft(sample: SampleShot): ShotDraft {
 }
 
 export const App: React.FC = () => {
-  const [tab, setTab] = useState<Tab>('gallery');
+  const [tab, setTab] = useState<Tab>('dashboard');
   const [selectedModel, setSelectedModel] = useState<VideoModelId>('veo3');
   const [draft, setDraft] = useState<ShotDraft>(() => sampleToDraft(SAMPLE_SHOTS[0]));
   const [activeSampleTitle, setActiveSampleTitle] = useState<string | null>(
@@ -63,7 +70,7 @@ export const App: React.FC = () => {
     try {
       localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(vault));
     } catch {
-      // ignore quota errors
+      // Ignore browser storage quota and privacy-mode errors.
     }
   }, [vault]);
 
@@ -98,12 +105,10 @@ export const App: React.FC = () => {
           <button
             type="button"
             className="brand-btn"
-            onClick={() => setTab('gallery')}
+            onClick={() => setTab('dashboard')}
             aria-label="Almario Studio home"
           >
-            <span className="brand-icon" aria-hidden="true">
-              AS
-            </span>
+            <span className="brand-icon" aria-hidden="true">AS</span>
             <div style={{ textAlign: 'left' }}>
               <div className="font-display" style={{ fontSize: '1.15rem', fontWeight: 700 }}>
                 Almario Studio
@@ -115,6 +120,13 @@ export const App: React.FC = () => {
           </button>
 
           <nav className="flex-row" aria-label="Studio views">
+            <button
+              type="button"
+              className={`btn btn-ghost btn-sm ${tab === 'dashboard' ? 'active' : ''}`}
+              onClick={() => setTab('dashboard')}
+            >
+              <LayoutDashboard size={15} /> Overview
+            </button>
             <button
               type="button"
               className={`btn btn-ghost btn-sm ${tab === 'gallery' ? 'active' : ''}`}
@@ -144,10 +156,23 @@ export const App: React.FC = () => {
       </header>
 
       <main className="studio-main">
-        <ModelSelector
-          selectedModel={selectedModel}
-          onSelect={(id) => setSelectedModel(id)}
-        />
+        {tab === 'dashboard' && (
+          <Dashboard
+            savedPromptCount={vault.length}
+            sampleCount={SAMPLE_SHOTS.length}
+            modelCount={Object.keys(MODEL_BY_ID).length}
+            onOpenBuilder={() => setTab('studio')}
+            onOpenGallery={() => setTab('gallery')}
+            onOpenVault={() => setTab('vault')}
+          />
+        )}
+
+        {tab !== 'dashboard' && (
+          <ModelSelector
+            selectedModel={selectedModel}
+            onSelect={setSelectedModel}
+          />
+        )}
 
         {tab === 'gallery' && (
           <SampleGallery
