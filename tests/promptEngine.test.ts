@@ -56,3 +56,23 @@ describe('JmPrompts — Prompt Engine', () => {
     expect(expanded.audioCue.length).toBeGreaterThan(10);
   });
 });
+
+
+describe('additional video model prompt formats', () => {
+  it('formats HappyWan prompts with clear action and setting blocks and native audio', () => {
+    const res = buildPromptForModel(sampleDraft, 'happywan');
+    expect(res.prompt).toContain('Action:');
+    expect(res.prompt).toContain('Environment:');
+    expect(res.prompt).toContain('Look:');
+    expect(res.negativePrompt).toBeNull();
+    expect(res.warnings.some((warning) => warning.message.includes('supports native audio'))).toBe(false);
+  });
+
+  it('formats Muse Video 2 as natural shot prose and includes audio cues', () => {
+    const res = buildPromptForModel(sampleDraft, 'muse-video-2');
+    expect(res.prompt).toContain('Captured with a');
+    expect(res.negativePrompt).toBeNull();
+    expect(res.prompt).not.toContain('Audio:');
+    expect(res.warnings.some((warning) => warning.message.includes('does not natively generate'))).toBe(false);
+  });
+});

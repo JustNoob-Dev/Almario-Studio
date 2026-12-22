@@ -1,17 +1,17 @@
 :root {
-  --bg-cinema: #09090b;
-  --bg-panel: #121216;
-  --bg-elevated: #1a1a21;
-  --bg-inset: #0d0d11;
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --amber: #f59e0b;
-  --amber-bright: #fbbf24;
-  --amber-soft: rgba(245, 158, 11, 0.14);
+  --bg-cinema: #242528;
+  --bg-panel: #2d2f33;
+  --bg-elevated: #36383d;
+  --bg-inset: #27292d;
+  --text-primary: #f2f2f3;
+  --text-secondary: #c1c2c6;
+  --text-muted: #96989e;
+  --amber: #b9bbc1;
+  --amber-bright: #f0f1f3;
+  --amber-soft: rgba(255, 255, 255, 0.08);
   --crimson: #e11d48;
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-amber: rgba(245, 158, 11, 0.35);
+  --border-amber: rgba(255, 255, 255, 0.22);
   --font-display: 'Space Grotesk', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -57,16 +57,15 @@ h4,
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(ellipse at 50% -10%, rgba(245, 158, 11, 0.09), transparent 55%),
-    var(--bg-cinema);
+  background: var(--bg-cinema);
 }
 
 .studio-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(9, 9, 11, 0.88);
-  backdrop-filter: blur(12px);
+  background: #242528;
+  backdrop-filter: none;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -96,10 +95,10 @@ h4,
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #f59e0b, #e11d48);
+  background: #c5c7cc;
   display: grid;
   place-items: center;
-  color: #09090b;
+  color: #242528;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.95rem;
@@ -122,7 +121,7 @@ h4,
 }
 
 .panel-highlight {
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.06), var(--bg-panel) 110px);
+  background: var(--bg-panel);
   border: 1px solid var(--border-amber);
   border-radius: 12px;
   padding: 1.25rem;
@@ -157,14 +156,14 @@ h4,
 }
 
 .btn-amber {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: #d0d1d5;
   border-color: #fbbf24;
   color: #09090b;
   font-weight: 600;
 }
 
 .btn-amber:hover:not(:disabled) {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  background: #e0e1e4;
   color: #09090b;
 }
 
@@ -238,7 +237,7 @@ h4,
 
 .model-card.active {
   border-color: var(--amber);
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), var(--bg-panel));
+  background: #383a3f;
 }
 
 /* Sample Gallery */
@@ -463,7 +462,7 @@ h4,
 .launchpad-actions { display: grid; gap: .65rem; }
 .launchpad-action { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 78px; padding: 1rem 1.1rem; text-align: left; border: 1px solid var(--border-subtle); border-radius: 11px; background: var(--bg-panel); color: var(--text-primary); cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
 .launchpad-action:hover { border-color: var(--border-amber); background: var(--bg-elevated); transform: translateY(-1px); }
-.launchpad-action-primary { border-color: var(--border-amber); background: linear-gradient(100deg,rgba(245,158,11,.11),var(--bg-panel) 60%); }
+.launchpad-action-primary { border-color: var(--border-amber); background: var(--bg-panel); }
 .launchpad-action-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 10px; background: var(--amber-soft); color: var(--amber-bright); }
 .launchpad-action-copy { display: grid; gap: .2rem; flex: 1; }
 .launchpad-action-copy strong { font: 600 .96rem var(--font-display); }
@@ -591,3 +590,9 @@ h4,
 .storyboard-error{color:#fbbf24;font-size:.75rem}
 
 .copy-feedback-error,.image-copy-error{margin:.55rem 0 0;color:#fbbf24;font-size:.78rem;line-height:1.45}
+
+
+/* Minimalist neutral vault controls */
+.vault-delete-confirm{display:inline-flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.76rem;color:var(--text-secondary)}
+.btn-danger{background:#4a3032;border-color:#795054;color:#ffe7e8}
+.btn-danger:hover:not(:disabled){background:#5b383b;color:#fff}

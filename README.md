@@ -6,7 +6,7 @@ Almario Studio is an evolving creative workspace for turning ideas into structur
 
 ## Current capabilities
 
-- **Seven model-aware prompt formatters:** Veo 3, Sora, Runway Gen-4, Kling 2.0, Luma Dream Machine, Hailuo/MiniMax, and Pika 2.2.
+- **Seven model-aware prompt formatters:** Veo 3, Sora, Runway Gen-4, Kling 2.0, Luma Dream Machine, Hailuo/MiniMax, Pika 2.2, HappyWan, and Muse Video 2.
 - **Cinematic sample gallery:** Explore and remix curated shot presets.
 - **Visual shot builder:** Configure subject action, environment, camera movement, lens, lighting, pacing, color grade, aspect ratio, audio, and negative prompts.
 - **Idea expansion and prompt linting:** Improve rough concepts and catch common prompt issues.

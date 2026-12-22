@@ -14,6 +14,7 @@ interface PromptVaultProps { items: SavedPromptItem[]; onLoadItem: (item: SavedP
 export const PromptVault: React.FC<PromptVaultProps> = ({ items, onLoadItem, onDeleteItem }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyErrorId, setCopyErrorId] = useState<string | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const handleCopy = async (item: SavedPromptItem) => {
     try {
       if (!await copyTextToClipboard(item.prompt)) throw new Error('Clipboard unavailable');
@@ -47,7 +48,15 @@ export const PromptVault: React.FC<PromptVaultProps> = ({ items, onLoadItem, onD
             <div className="flex-row">
               <button type="button" className="btn btn-amber btn-sm" onClick={() => void handleCopy(item)}>{copiedId === item.id ? <Check size={13}/> : <Copy size={13}/>} {copiedId === item.id ? 'Copied' : copyErrorId === item.id ? 'Copy unavailable' : 'Copy'}</button>
               <button type="button" className="btn btn-sm" onClick={() => onLoadItem(item)}><SlidersHorizontal size={13}/> Edit in Builder</button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => onDeleteItem(item.id)} aria-label={`Delete ${item.title}`}><Trash2 size={14}/></button>
+              {deleteConfirmId === item.id ? (
+                <span className="vault-delete-confirm" role="group" aria-label={`Confirm deletion of ${item.title}`}>
+                  <span>Delete this prompt?</span>
+                  <button type="button" className="btn btn-sm btn-danger" onClick={() => { onDeleteItem(item.id); setDeleteConfirmId(null); }}>Delete</button>
+                  <button type="button" className="btn btn-sm" onClick={() => setDeleteConfirmId(null)}>Cancel</button>
+                </span>
+              ) : (
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDeleteConfirmId(item.id)} aria-label={`Delete ${item.title}`}><Trash2 size={14}/></button>
+              )}
             </div>
           </div>
           {copyErrorId === item.id && <p role="status" aria-live="polite" className="copy-feedback-error">Clipboard access was blocked. Select the prompt text and copy it manually.</p>}<div className="font-mono muted" style={{fontSize:'.82rem',whiteSpace:'pre-wrap',background:'var(--bg-inset)',padding:'.75rem .9rem',borderRadius:'8px',border:'1px solid var(--border-subtle)'}}>{item.prompt}</div>
