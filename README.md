@@ -46,6 +46,8 @@ npm run dev
 
 ## Build and test
 
+Continuous integration runs `npm ci`, `npm run build`, and `npm test` on pushes to the main and feature branches and on pull requests targeting main.
+
 ```bash
 npm run build
 npm test
