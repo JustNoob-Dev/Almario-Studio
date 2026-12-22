@@ -14,6 +14,7 @@ interface DashboardProps {
   onOpenBuilder: () => void;
   onOpenImageBuilder: () => void;
   onOpenGallery: () => void;
+  onOpenImageGallery: () => void;
   onOpenVault: () => void;
 }
 
@@ -73,11 +74,18 @@ export const Dashboard: React.FC<DashboardProps> = (props) => {
         </div>
         <div className="launchpad-actions">
           {isImage ? (
-            <button type="button" className="launchpad-action launchpad-action-primary" onClick={props.onOpenImageBuilder}>
-              <span className="launchpad-action-icon"><ImageIcon size={21} /></span>
-              <span className="launchpad-action-copy"><strong>Create an image prompt</strong><small>Build a detailed visual prompt for your image generator.</small></span>
-              <ArrowRight className="launchpad-action-arrow" size={19} />
-            </button>
+            <>
+              <button type="button" className="launchpad-action launchpad-action-primary" onClick={props.onOpenImageBuilder}>
+                <span className="launchpad-action-icon"><ImageIcon size={21} /></span>
+                <span className="launchpad-action-copy"><strong>Create an image prompt</strong><small>Build a detailed visual prompt for your image generator.</small></span>
+                <ArrowRight className="launchpad-action-arrow" size={19} />
+              </button>
+              <button type="button" className="launchpad-action" onClick={props.onOpenImageGallery}>
+                <span className="launchpad-action-icon"><Sparkles size={21} /></span>
+                <span className="launchpad-action-copy"><strong>Explore image ideas</strong><small>Browse examples and load a creative starting point.</small></span>
+                <ArrowRight className="launchpad-action-arrow" size={19} />
+              </button>
+            </>
           ) : (
             <>
               <button type="button" className="launchpad-action launchpad-action-primary" onClick={props.onOpenBuilder}>
