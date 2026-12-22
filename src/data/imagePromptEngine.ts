@@ -26,7 +26,10 @@ export function buildImagePrompt(draft: ImagePromptDraft, modelId: ImageModelId)
     clean(draft.textInImage) ? `Exact text to render: "${clean(draft.textInImage)}". Keep the wording accurate and legible.` : ''
   ].filter(Boolean) : [];
   let prompt = parts.join(' ');
-  const negativePrompt = model.supportsNegativePrompt ? (clean(draft.negativePrompt) || model.defaultNegative) : null;
+  const customNegative = clean(draft.negativePrompt);
+  const typographyExclusion = modelId === 'ideogram' && clean(draft.textInImage) ? 'misspelled text' : '';
+  const negativeParts = [customNegative || model.defaultNegative, typographyExclusion].filter(Boolean);
+  const negativePrompt = model.supportsNegativePrompt ? Array.from(new Set(negativeParts.flatMap((value) => value.split(',').map((term) => term.trim()).filter(Boolean)))).join(', ') : null;
   if (model.promptStyle === 'parameterized' && prompt) {
     prompt += ` --ar ${draft.aspectRatio || '1:1'}`;
     const exclusions = (negativePrompt || '').split(',').map((term) => term.trim()).filter(Boolean);

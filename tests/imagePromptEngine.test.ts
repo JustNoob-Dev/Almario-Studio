@@ -9,4 +9,5 @@ describe('Image prompt engine', () => {
   it('keeps the prompt empty until a subject is provided', () => { const result=buildImagePrompt({...draft,subject:''},'flux'); expect(result.prompt).toBe(''); expect(result.wordCount).toBe(0); });
   it('polishes a short idea into a more descriptive starting point', () => { const result=polishImageIdea('A red sports car in the rain'); expect(result).toContain('A red sports car in the rain'); expect(result).toContain('believable materials and textures'); });
   it('does not expand an empty idea', () => { expect(polishImageIdea('   ')).toBe(''); });
+  it('preserves custom exclusions and adds typo protection for Ideogram text', () => { const result=buildImagePrompt(draft,'ideogram'); expect(result.negativePrompt).toContain('misspelled text'); expect(result.negativePrompt).toContain('distorted label'); });
 });
