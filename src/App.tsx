@@ -10,9 +10,10 @@ import { ModelSelector } from './components/ModelSelector';
 import { SampleGallery } from './components/SampleGallery';
 import { ShotBuilder } from './components/ShotBuilder';
 import { ImagePromptBuilder } from './components/ImagePromptBuilder';
+import { ImagePromptGallery } from './components/ImagePromptGallery';
 import { PromptVault, type SavedPromptItem } from './components/PromptVault';
 
-type Tab = 'dashboard' | 'gallery' | 'studio' | 'imageStudio' | 'vault';
+type Tab = 'dashboard' | 'gallery' | 'imageGallery' | 'studio' | 'imageStudio' | 'vault';
 const VAULT_STORAGE_KEY = 'almario_studio_vault_v1';
 const LEGACY_VAULT_STORAGE_KEY = 'jmprompts_vault_v1';
 
@@ -93,6 +94,7 @@ export const App: React.FC = () => {
             <button type="button" className={`btn btn-ghost btn-sm ${tab === 'gallery' ? 'active' : ''}`} onClick={() => setTab('gallery')}>
               <Film size={15} /> Sample Gallery
             </button>
+            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'imageGallery' ? 'active' : ''}`} onClick={() => { setCreationType('image'); setTab('imageGallery'); }}><ImageIcon size={15} /> Image Gallery</button>
             <button type="button" className={`btn btn-ghost btn-sm ${tab === 'studio' ? 'active' : ''}`} onClick={() => { setCreationType('video'); setTab('studio'); }}>
               <SlidersHorizontal size={15} /> Video Builder
             </button>
@@ -113,7 +115,7 @@ export const App: React.FC = () => {
             selectedImageModel={selectedImageModel} onSelectImageModel={setSelectedImageModel}
             onOpenBuilder={() => { setCreationType('video'); setTab('studio'); }}
             onOpenImageBuilder={() => { setCreationType('image'); setTab('imageStudio'); }}
-            onOpenGallery={() => setTab('gallery')} onOpenVault={() => setTab('vault')} />
+            onOpenGallery={() => setTab('gallery')} onOpenImageGallery={() => setTab('imageGallery')} onOpenVault={() => setTab('vault')} />
         )}
 
         {tab === 'studio' && <>
@@ -122,6 +124,8 @@ export const App: React.FC = () => {
             onChangeDraft={setDraft} onReset={() => { setDraft(EMPTY_DRAFT); setActiveSampleTitle(null); }}
             onSaveToVault={handleSaveVideo} />
         </>}
+
+        {tab === 'imageGallery' && <ImagePromptGallery selectedModel={selectedImageModel} onUseExample={(example) => { setImageDraft({ ...example }); setCreationType('image'); setTab('imageStudio'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
 
         {tab === 'imageStudio' && (
           <ImagePromptBuilder selectedModel={selectedImageModel} onSelectModel={setSelectedImageModel}
