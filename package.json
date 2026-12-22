@@ -1,9 +1,9 @@
 {
-  "name": "jmprompts",
+  "name": "almario-studio",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "AI Video Prompt Studio — pick a video generator model, remix clickable sample shots, and craft film-grade prompts.",
+  "description": "Almario Studio — a creative AI workspace for cinematic video prompts and production workflows.",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",

@@ -10,7 +10,8 @@ import { PromptVault, type SavedPromptItem } from './components/PromptVault';
 
 type Tab = 'gallery' | 'studio' | 'vault';
 
-const VAULT_STORAGE_KEY = 'jmprompts_vault_v1';
+const VAULT_STORAGE_KEY = 'almario_studio_vault_v1';
+const LEGACY_VAULT_STORAGE_KEY = 'jmprompts_vault_v1';
 
 const EMPTY_DRAFT: ShotDraft = {
   subjectAction: '',
@@ -49,7 +50,9 @@ export const App: React.FC = () => {
   );
   const [vault, setVault] = useState<SavedPromptItem[]>(() => {
     try {
-      const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+      const raw =
+        localStorage.getItem(VAULT_STORAGE_KEY) ??
+        localStorage.getItem(LEGACY_VAULT_STORAGE_KEY);
       return raw ? (JSON.parse(raw) as SavedPromptItem[]) : [];
     } catch {
       return [];
@@ -96,16 +99,17 @@ export const App: React.FC = () => {
             type="button"
             className="brand-btn"
             onClick={() => setTab('gallery')}
+            aria-label="Almario Studio home"
           >
             <span className="brand-icon" aria-hidden="true">
-              JM
+              AS
             </span>
             <div style={{ textAlign: 'left' }}>
               <div className="font-display" style={{ fontSize: '1.15rem', fontWeight: 700 }}>
-                JmPrompts
+                Almario Studio
               </div>
               <div className="faint" style={{ fontSize: '0.74rem' }}>
-                AI Video Prompt Studio
+                Your creative AI workspace
               </div>
             </div>
           </button>
@@ -140,7 +144,6 @@ export const App: React.FC = () => {
       </header>
 
       <main className="studio-main">
-        {/* Always-accessible Model Selector */}
         <ModelSelector
           selectedModel={selectedModel}
           onSelect={(id) => setSelectedModel(id)}
