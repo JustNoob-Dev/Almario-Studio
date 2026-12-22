@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Bookmark, Film, Image as ImageIcon, SlidersHorizontal } from 'lucide-react';
 import type { VideoModelId } from './data/models';
 import type { ImageModelId } from './data/imageModels';
 import { SAMPLE_SHOTS, type SampleShot } from './data/samples';
@@ -95,18 +94,18 @@ export const App: React.FC = () => {
           </button>
           <nav className="flex-row" aria-label="Studio views">
             <button type="button" className={`btn btn-ghost btn-sm ${tab === 'gallery' ? 'active' : ''}`} aria-current={tab === 'gallery' ? 'page' : undefined} onClick={() => setTab('gallery')}>
-              <Film size={15} /> Sample Gallery
+              Sample Gallery
             </button>
-            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'imageGallery' ? 'active' : ''}`} aria-current={tab === 'imageGallery' ? 'page' : undefined} onClick={() => { setCreationType('image'); setTab('imageGallery'); }}><ImageIcon size={15} /> Image Gallery</button>
+            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'imageGallery' ? 'active' : ''}`} aria-current={tab === 'imageGallery' ? 'page' : undefined} onClick={() => { setCreationType('image'); setTab('imageGallery'); }}>Image Gallery</button>
             <button type="button" className={`btn btn-ghost btn-sm ${tab === 'studio' ? 'active' : ''}`} aria-current={tab === 'studio' ? 'page' : undefined} onClick={() => { setCreationType('video'); setTab('studio'); }}>
-              <SlidersHorizontal size={15} /> Video Builder
+              Video Builder
             </button>
             <button type="button" className={`btn btn-ghost btn-sm ${tab === 'imageStudio' ? 'active' : ''}`} aria-current={tab === 'imageStudio' ? 'page' : undefined} onClick={() => { setCreationType('image'); setTab('imageStudio'); }}>
-              <ImageIcon size={15} /> Image Builder
+              Image Builder
             </button>
-            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'storyboard' ? 'active' : ''}`} aria-current={tab === 'storyboard' ? 'page' : undefined} onClick={() => setTab('storyboard')}><Film size={15} /> Storyboard</button>
+            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'storyboard' ? 'active' : ''}`} aria-current={tab === 'storyboard' ? 'page' : undefined} onClick={() => setTab('storyboard')}>Storyboard</button>
             <button type="button" className={`btn btn-ghost btn-sm ${tab === 'vault' ? 'active' : ''}`} aria-current={tab === 'vault' ? 'page' : undefined} onClick={() => setTab('vault')}>
-              <Bookmark size={15} /> Vault ({vault.length})
+              Vault ({vault.length})
             </button>
           </nav>
         </div>
