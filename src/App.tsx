@@ -4,7 +4,7 @@ import type { ImageModelId } from './data/imageModels';
 import { SAMPLE_SHOTS, type SampleShot } from './data/samples';
 import type { ShotDraft } from './data/promptEngine';
 import type { ImagePromptDraft } from './data/imagePromptEngine';
-import { parseSavedPrompts } from './data/vaultStorage';
+import { mergeVaultItems, parseSavedPrompts, renameSavedPrompt } from './data/vaultStorage';
 import { Dashboard, type CreationType } from './components/Dashboard';
 import { ModelSelector } from './components/ModelSelector';
 import { SampleGallery } from './components/SampleGallery';
@@ -53,8 +53,15 @@ export const App: React.FC = () => {
     } catch { return []; }
   });
 
+  const [vaultStorageOk, setVaultStorageOk] = useState(true);
+
   useEffect(() => {
-    try { localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(vault)); } catch { /* Ignore storage errors. */ }
+    try {
+      localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(vault));
+      setVaultStorageOk(true);
+    } catch {
+      setVaultStorageOk(false);
+    }
   }, [vault]);
 
   const handleRemixSample = (sample: SampleShot) => {
@@ -159,7 +166,14 @@ export const App: React.FC = () => {
                 setTab('studio');
               }
             }}
-            onDeleteItem={(id) => setVault((prev) => prev.filter((item) => item.id !== id))} />
+            onDeleteItem={(id) => setVault((prev) => prev.filter((item) => item.id !== id))}
+            onRenameItem={(id, title) => setVault((prev) => renameSavedPrompt(prev, id, title))}
+            onImportItems={(incoming) => {
+              const result = mergeVaultItems(vault, incoming);
+              setVault(result.merged);
+              return { added: result.added, skipped: result.skipped };
+            }}
+            storageAvailable={vaultStorageOk} />
         )}
       </main>
     </div>
