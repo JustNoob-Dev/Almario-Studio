@@ -112,8 +112,9 @@ function applyContinuity(
 }
 export function compileStoryboard(project: StoryboardProject, modelId: VideoModelId): CompiledStoryboardScene[] {
   const model = MODEL_BY_ID[modelId];
-  const durationNumbers = model.maxDuration.match(/\d+/g)?.map((n) => Number.parseInt(n, 10)) ?? [];
-  const maxDuration = durationNumbers.length ? Math.max(...durationNumbers) : Number.POSITIVE_INFINITY;
+  // Some models publish a duration range (for example, 2–45s). Use the upper bound.
+  const durationValues = model.maxDuration.match(/\d+/g)?.map(Number) ?? [];
+  const maxDuration = Math.max(...durationValues, 0);
   const firstRatio = project.scenes[0]?.draft.aspectRatio;
   const hasWorldNote = Boolean(project.continuity?.world.trim());
   return project.scenes.map((scene, index) => {
@@ -124,7 +125,7 @@ export function compileStoryboard(project: StoryboardProject, modelId: VideoMode
     const warnings: string[] = [];
     const hasAction = Boolean(scene.draft.subjectAction.trim());
     if (!hasAction) warnings.push('Add a subject and action before exporting this scene.');
-    if (scene.durationSeconds > maxDuration) warnings.push(`${model.name} is listed for up to ${model.maxDuration}; this scene is longer than that reference.`);
+    if (maxDuration > 0 && scene.durationSeconds > maxDuration) warnings.push(`${model.name} is listed for up to ${maxDuration}s; this scene is longer than that reference.`);
     if (scene.durationSeconds < 1) warnings.push('Scene duration must be at least 1 second.');
     if (hasAction && !scene.draft.environment.trim() && !hasWorldNote) {
       warnings.push('Add an environment or a project-level world note so this scene stays visually consistent.');
