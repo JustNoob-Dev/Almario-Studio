@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Bookmark, Film, Image as ImageIcon, Sparkles, WandSparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { VIDEO_MODELS, type VideoModelId } from '../data/models';
 import { IMAGE_MODELS, type ImageModelId } from '../data/imageModels';
 
@@ -30,7 +30,7 @@ export const Dashboard: React.FC<DashboardProps> = (props) => {
   return (
     <section className="launchpad">
       <div className="launchpad-intro">
-        <span className="launchpad-eyebrow"><Sparkles size={14} /> ALMARIO STUDIO</span>
+        <span className="launchpad-eyebrow">ALMARIO STUDIO</span>
         <h1>What are we creating today?</h1>
         <p>Choose your format, pick your model, and let's build.</p>
       </div>
@@ -42,11 +42,11 @@ export const Dashboard: React.FC<DashboardProps> = (props) => {
         <div className="launchpad-format-switch" role="group" aria-label="Creation type">
           <button type="button" className={`launchpad-format ${!isImage ? 'active' : ''}`}
             onClick={() => props.onChangeCreationType('video')} aria-pressed={!isImage}>
-            <Film size={17} /> Video prompt
+            Video prompt
           </button>
           <button type="button" className={`launchpad-format ${isImage ? 'active' : ''}`}
             onClick={() => props.onChangeCreationType('image')} aria-pressed={isImage}>
-            <ImageIcon size={17} /> Image prompt
+            Image prompt
           </button>
         </div>
       </section>
@@ -77,12 +77,10 @@ export const Dashboard: React.FC<DashboardProps> = (props) => {
           {isImage ? (
             <>
               <button type="button" className="launchpad-action launchpad-action-primary" onClick={props.onOpenImageBuilder}>
-                <span className="launchpad-action-icon"><ImageIcon size={21} /></span>
                 <span className="launchpad-action-copy"><strong>Create an image prompt</strong><small>Build a detailed visual prompt for your image generator.</small></span>
                 <ArrowRight className="launchpad-action-arrow" size={19} />
               </button>
               <button type="button" className="launchpad-action" onClick={props.onOpenImageGallery}>
-                <span className="launchpad-action-icon"><Sparkles size={21} /></span>
                 <span className="launchpad-action-copy"><strong>Explore image ideas</strong><small>Browse examples and load a creative starting point.</small></span>
                 <ArrowRight className="launchpad-action-arrow" size={19} />
               </button>
@@ -90,24 +88,20 @@ export const Dashboard: React.FC<DashboardProps> = (props) => {
           ) : (
             <>
               <button type="button" className="launchpad-action launchpad-action-primary" onClick={props.onOpenBuilder}>
-                <span className="launchpad-action-icon"><WandSparkles size={21} /></span>
                 <span className="launchpad-action-copy"><strong>Create a video prompt</strong><small>Turn your idea into a detailed, model-ready prompt.</small></span>
                 <ArrowRight className="launchpad-action-arrow" size={19} />
               </button>
               <button type="button" className="launchpad-action" onClick={props.onOpenStoryboard}>
-                <span className="launchpad-action-icon"><Film size={21} /></span>
                 <span className="launchpad-action-copy"><strong>Build a storyboard</strong><small>Plan multiple scenes and generate prompts for each shot.</small></span>
                 <ArrowRight className="launchpad-action-arrow" size={19} />
               </button>
               <button type="button" className="launchpad-action" onClick={props.onOpenGallery}>
-                <span className="launchpad-action-icon"><Film size={21} /></span>
                 <span className="launchpad-action-copy"><strong>Explore shot ideas</strong><small>Pick a cinematic starting point and make it yours.</small></span>
                 <ArrowRight className="launchpad-action-arrow" size={19} />
               </button>
             </>
           )}
           <button type="button" className="launchpad-action" onClick={props.onOpenVault}>
-            <span className="launchpad-action-icon"><Bookmark size={21} /></span>
             <span className="launchpad-action-copy"><strong>Continue a saved prompt</strong><small>Open your saved image and video prompts.</small></span>
             <ArrowRight className="launchpad-action-arrow" size={19} />
           </button>

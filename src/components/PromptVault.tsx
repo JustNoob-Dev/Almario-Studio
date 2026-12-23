@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Check, Copy, Image as ImageIcon, Film, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Check, Copy, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { VIDEO_MODELS, type VideoModelId } from '../data/models';
 import { IMAGE_MODELS, type ImageModelId } from '../data/imageModels';
 import type { ShotDraft } from '../data/promptEngine';
@@ -326,7 +326,7 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
                       <strong className="font-display" style={{ fontSize: '1.02rem' }}>{item.title}</strong>
                     )}
                     <span className="pill pill-amber">
-                      {item.kind === 'image' ? <><ImageIcon size={11} /> Image</> : <><Film size={11} /> Video</>}
+                      {item.kind === 'image' ? 'Image' : 'Video'}
                     </span>
                     <span className="pill">{modelName}</span>
                     <span className="faint" style={{ fontSize: '.78rem' }}>

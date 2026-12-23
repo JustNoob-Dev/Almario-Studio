@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, Play, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Check, Copy, Play, Search, SlidersHorizontal } from 'lucide-react';
 import {
   SAMPLE_CATEGORIES,
   SAMPLE_SHOTS,
@@ -175,7 +175,7 @@ export const SampleGallery: React.FC<SampleGalleryProps> = ({
 
                 <div className="flex-row" style={{ gap: '0.35rem' }}>
                   <span className="pill">
-                    <Sparkles size={10} /> Best on {recModel.name}
+                    Best on {recModel.name}
                   </span>
                   {sample.tags.slice(0, 3).map((tag) => (
                     <span key={tag} className="pill">

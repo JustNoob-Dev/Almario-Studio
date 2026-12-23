@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Menu } from 'lucide-react';
 import type { VideoModelId } from './data/models';
 import type { ImageModelId } from './data/imageModels';
 import { SAMPLE_SHOTS, type SampleShot } from './data/samples';
@@ -13,8 +14,9 @@ import { ImagePromptBuilder } from './components/ImagePromptBuilder';
 import { ImagePromptGallery } from './components/ImagePromptGallery';
 import { StoryboardBuilder } from './components/StoryboardBuilder';
 import { PromptVault, type SavedPromptItem } from './components/PromptVault';
+import { NAV_TAB_LABELS, NavigationDrawer, type NavTab } from './components/NavigationDrawer';
 
-type Tab = 'dashboard' | 'gallery' | 'imageGallery' | 'studio' | 'imageStudio' | 'storyboard' | 'vault';
+type Tab = NavTab;
 const VAULT_STORAGE_KEY = 'almario_studio_vault_v1';
 const LEGACY_VAULT_STORAGE_KEY = 'jmprompts_vault_v1';
 const makeId = () => globalThis.crypto?.randomUUID?.() ?? `prompt-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -40,6 +42,8 @@ function sampleToDraft(sample: SampleShot): ShotDraft {
 
 export const App: React.FC = () => {
   const [tab, setTab] = useState<Tab>('dashboard');
+  const [navOpen, setNavOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [creationType, setCreationType] = useState<CreationType>('video');
   const [selectedModel, setSelectedModel] = useState<VideoModelId>('veo3');
   const [selectedImageModel, setSelectedImageModel] = useState<ImageModelId>('gpt-image');
@@ -63,6 +67,21 @@ export const App: React.FC = () => {
       setVaultStorageOk(false);
     }
   }, [vault]);
+
+  const navigateTab = useCallback((nextTab: Tab, nextType?: CreationType) => {
+    if (nextType) {
+      setCreationType(nextType);
+    } else if (nextTab === 'imageStudio' || nextTab === 'imageGallery') {
+      setCreationType('image');
+    } else if (nextTab === 'studio' || nextTab === 'gallery') {
+      setCreationType('video');
+    }
+    setTab(nextTab);
+    setNavOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const closeNav = useCallback(() => setNavOpen(false), []);
 
   const handleRemixSample = (sample: SampleShot) => {
     setDraft(sampleToDraft(sample));
@@ -92,31 +111,38 @@ export const App: React.FC = () => {
     <div className="studio-shell">
       <header className="studio-header">
         <div className="studio-header-inner">
-          <button type="button" className="brand-btn" onClick={() => setTab('dashboard')} aria-label="Almario Studio home">
-            <img src="/almario-mark.png" alt="" className="brand-logo" width={36} height={36} />
-            <div style={{ textAlign: 'left' }}>
-              <div className="font-display" style={{ fontSize: '1.15rem', fontWeight: 700 }}>Almario Studio</div>
-              <div className="faint" style={{ fontSize: '0.74rem' }}>Your creative AI workspace</div>
-            </div>
-          </button>
-          <nav className="flex-row" aria-label="Studio views">
-            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'gallery' ? 'active' : ''}`} aria-current={tab === 'gallery' ? 'page' : undefined} onClick={() => setTab('gallery')}>
-              Sample Gallery
+          <div className="header-left">
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="icon-btn"
+              aria-expanded={navOpen}
+              aria-controls="studio-drawer"
+              aria-label={navOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setNavOpen((open) => !open)}
+            >
+              <Menu size={18} />
             </button>
-            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'imageGallery' ? 'active' : ''}`} aria-current={tab === 'imageGallery' ? 'page' : undefined} onClick={() => { setCreationType('image'); setTab('imageGallery'); }}>Image Gallery</button>
-            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'studio' ? 'active' : ''}`} aria-current={tab === 'studio' ? 'page' : undefined} onClick={() => { setCreationType('video'); setTab('studio'); }}>
-              Video Builder
+            <button type="button" className="brand-btn" onClick={() => navigateTab('dashboard')} aria-label="Almario Studio home">
+              <img src="/almario-mark.png" alt="" className="brand-logo" width={30} height={30} />
+              <div className="brand-copy">
+                <div className="font-display brand-name">Almario Studio</div>
+                <div className="brand-subtitle">Creative AI workspace</div>
+              </div>
             </button>
-            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'imageStudio' ? 'active' : ''}`} aria-current={tab === 'imageStudio' ? 'page' : undefined} onClick={() => { setCreationType('image'); setTab('imageStudio'); }}>
-              Image Builder
-            </button>
-            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'storyboard' ? 'active' : ''}`} aria-current={tab === 'storyboard' ? 'page' : undefined} onClick={() => setTab('storyboard')}>Storyboard</button>
-            <button type="button" className={`btn btn-ghost btn-sm ${tab === 'vault' ? 'active' : ''}`} aria-current={tab === 'vault' ? 'page' : undefined} onClick={() => setTab('vault')}>
-              Vault ({vault.length})
-            </button>
-          </nav>
+          </div>
+          <span className="header-current-view">{NAV_TAB_LABELS[tab]}</span>
         </div>
       </header>
+
+      <NavigationDrawer
+        open={navOpen}
+        activeTab={tab}
+        vaultCount={vault.length}
+        onSelect={navigateTab}
+        onClose={closeNav}
+        triggerRef={menuButtonRef}
+      />
 
       <main className="studio-main">
         {tab === 'dashboard' && (

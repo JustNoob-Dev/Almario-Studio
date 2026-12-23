@@ -7,8 +7,6 @@ import {
   Copy,
   Info,
   RotateCcw,
-  Sparkles,
-  Wand2,
   X
 } from 'lucide-react';
 import {
@@ -159,7 +157,7 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
                 onClick={handleExpandIdea}
                 title="Expand a short 1-line idea into a full cinematic shot"
               >
-                <Wand2 size={13} color="var(--amber)" /> Expand Rough Idea
+                Expand Rough Idea
               </button>
             </div>
             <textarea
@@ -286,7 +284,7 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
             <div className="flex-between" style={{ marginBottom: '0.75rem' }}>
               <div>
                 <span className="pill pill-amber" style={{ marginBottom: '0.35rem' }}>
-                  <Sparkles size={11} /> Ready to Paste · {model.name}
+                  Ready to Paste · {model.name}
                 </span>
                 <h2 style={{ fontSize: '1.18rem', marginBottom: 0 }}>
                   Formatted Video Prompt
