@@ -48,4 +48,16 @@ describe('Image prompt engine', () => {
     const short = buildImagePrompt({ ...draft, subject: 'Red apple', textInImage: '', negativePrompt: '' }, 'flux');
     expect(short.warnings.some((w) => w.severity === 'tip' && w.message.includes('very short'))).toBe(true);
   });
+  it('avoids duplicate "lighting lighting" wording and differentiates Imagen from GPT Image and FLUX', () => {
+    const neonDraft = { ...draft, lighting: 'neon lighting' };
+    for (const id of ['gpt-image', 'imagen', 'flux', 'midjourney'] as const) {
+      expect(buildImagePrompt(neonDraft, id).prompt.toLowerCase()).not.toContain('lighting lighting');
+    }
+    const gpt = buildImagePrompt(draft, 'gpt-image').prompt;
+    const imagen = buildImagePrompt(draft, 'imagen').prompt;
+    const flux = buildImagePrompt(draft, 'flux').prompt;
+    expect(imagen).not.toBe(gpt);
+    expect(imagen).not.toBe(flux);
+    expect(imagen).toContain('Photorealistic image of');
+  });
 });

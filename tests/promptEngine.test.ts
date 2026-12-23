@@ -122,4 +122,18 @@ describe('additional video model prompt formats', () => {
     expect(res.prompt.startsWith('Shot on 35mm anamorphic')).toBe(true);
     expect(res.prompt).not.toContain('A shot on');
   });
+
+  it('produces distinct formats for Luma vs Sora and Pika vs Kling 2.0, and tips on unsupported aspect ratio', () => {
+    const sora = buildPromptForModel(sampleDraft, 'sora');
+    const luma = buildPromptForModel(sampleDraft, 'luma');
+    const kling = buildPromptForModel(sampleDraft, 'kling2');
+    const pika = buildPromptForModel(sampleDraft, 'pika');
+    expect(luma.prompt).toContain('In one smooth continuous move');
+    expect(luma.prompt).not.toBe(sora.prompt);
+    expect(pika.prompt).toContain('SFX:');
+    expect(pika.prompt).not.toBe(kling.prompt);
+
+    const unsupportedRatio = buildPromptForModel({ ...sampleDraft, aspectRatio: '21:9' }, 'veo3');
+    expect(unsupportedRatio.warnings.some((w) => w.message.includes('typically supports'))).toBe(true);
+  });
 });

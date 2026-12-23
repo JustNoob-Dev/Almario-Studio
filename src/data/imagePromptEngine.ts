@@ -35,6 +35,11 @@ const ensureSentence = (value: string) => {
   return /[.!?]["'”’)]*$/.test(text) ? text : `${text}.`;
 };
 const formatPhrase = (value: string) => clean(value).replace(/-/g, ' ');
+const withSuffix = (value: string, suffix: string) => {
+  const text = clean(value);
+  if (!text) return '';
+  return text.toLowerCase().endsWith(suffix.toLowerCase()) ? text : `${text} ${suffix}`;
+};
 
 function dedupeTerms(values: string[]): string[] {
   const seen = new Set<string>();
@@ -146,7 +151,7 @@ export function buildImagePrompt(draft: ImagePromptDraft, modelId: ImageModelId)
         subject,
         style,
         composition,
-        lighting ? `${lighting} lighting` : '',
+        withSuffix(lighting, 'lighting'),
         palette ? `${palette} palette` : '',
         camera,
         exactText ? `text "${exactText}"` : ''
@@ -190,7 +195,7 @@ export function buildImagePrompt(draft: ImagePromptDraft, modelId: ImageModelId)
       if (composition || lighting) {
         const framingParts = [
           composition ? `framed with a ${composition} composition` : '',
-          lighting ? `lit by ${lighting} lighting` : ''
+          lighting ? `lit by ${withSuffix(lighting, 'lighting')}` : ''
         ].filter(Boolean);
         sentences.push(ensureSentence(`The scene is ${framingParts.join(' and ')}`));
       }
@@ -204,14 +209,35 @@ export function buildImagePrompt(draft: ImagePromptDraft, modelId: ImageModelId)
         sentences.push(ensureSentence(`Exact text visible in the image reads "${exactText}" with clean, legible lettering`));
       }
       prompt = sentences.join(' ');
+    } else if (modelId === 'imagen') {
+      // Imagen: concise, direct visual brief leading with style + subject
+      const lead = style ? `${style.charAt(0).toUpperCase()}${style.slice(1)} image of ${subject.charAt(0).toLowerCase()}${subject.slice(1)}` : subject;
+      const sentences: string[] = [ensureSentence(lead)];
+      const framingAndLight = [
+        composition ? `${composition} framing` : '',
+        withSuffix(lighting, 'lighting')
+      ].filter(Boolean);
+      if (framingAndLight.length) {
+        sentences.push(ensureSentence(`Framed with ${framingAndLight.join(', ')}`));
+      }
+      if (palette) {
+        sentences.push(ensureSentence(`Palette: ${palette}`));
+      }
+      if (camera) {
+        sentences.push(ensureSentence(`Details: ${camera}`));
+      }
+      if (exactText) {
+        sentences.push(ensureSentence(`Include the exact visible text "${exactText}" in clear lettering`));
+      }
+      prompt = sentences.join(' ');
     } else {
-      // GPT Image / Imagen: direct natural-language direction
+      // GPT Image: natural art-direction prose
       const sentences: string[] = [];
       sentences.push(ensureSentence(subject));
       const directionParts = [
         style ? `${style} visual style` : '',
         composition ? `${composition} composition` : '',
-        lighting ? `${lighting} lighting` : ''
+        withSuffix(lighting, 'lighting')
       ].filter(Boolean);
       if (directionParts.length) {
         sentences.push(ensureSentence(`Create this with a ${directionParts.join(', ')}`));

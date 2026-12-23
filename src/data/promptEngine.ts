@@ -130,25 +130,44 @@ export function buildPromptForModel(
     }
     prompt = parts.join(' ');
   } else if (model.promptStyle === 'natural_prose') {
-    // Sora / Luma / Muse Video 2 style: seamless flowing present-tense cinema prose
-    const sentences: string[] = [];
-    const opener = [camera, lens].filter(Boolean).join(', ');
-    if (opener) {
-      sentences.push(ensureSentence(`Captured with ${withArticle(opener)}, ${smartLowerFirst(subject)}`));
+    if (modelId === 'luma') {
+      // Luma Dream Machine: continuous camera trajectory + atmospheric surfaces
+      const sentences: string[] = [];
+      const trajectory = [camera, lens].filter(Boolean).join(', ');
+      if (trajectory) {
+        sentences.push(ensureSentence(`In one smooth continuous move (${trajectory}), ${smartLowerFirst(subject)}`));
+      } else {
+        sentences.push(ensureSentence(subject));
+      }
+      if (env) {
+        sentences.push(ensureSentence(`Set within ${smartLowerFirst(env)}`));
+      }
+      const lookSentence = formatVisualLookSentence(lighting, pacing, grade);
+      if (lookSentence) {
+        sentences.push(lookSentence);
+      }
+      prompt = sentences.join(' ');
     } else {
-      sentences.push(ensureSentence(subject));
+      // Sora / Muse Video 2 style: seamless flowing present-tense cinema prose
+      const sentences: string[] = [];
+      const opener = [camera, lens].filter(Boolean).join(', ');
+      if (opener) {
+        sentences.push(ensureSentence(`Captured with ${withArticle(opener)}, ${smartLowerFirst(subject)}`));
+      } else {
+        sentences.push(ensureSentence(subject));
+      }
+      if (env) {
+        sentences.push(ensureSentence(`The scene unfolds in ${smartLowerFirst(env)}`));
+      }
+      const lookSentence = formatVisualLookSentence(lighting, pacing, grade);
+      if (lookSentence) {
+        sentences.push(lookSentence);
+      }
+      if (model.supportsAudio && audio) {
+        sentences.push(ensureSentence(`The soundscape includes ${audio}`));
+      }
+      prompt = sentences.join(' ');
     }
-    if (env) {
-      sentences.push(ensureSentence(`The scene unfolds in ${smartLowerFirst(env)}`));
-    }
-    const lookSentence = formatVisualLookSentence(lighting, pacing, grade);
-    if (lookSentence) {
-      sentences.push(lookSentence);
-    }
-    if (model.supportsAudio && audio) {
-      sentences.push(ensureSentence(`The soundscape includes ${audio}`));
-    }
-    prompt = sentences.join(' ');
   } else if (model.promptStyle === 'structured_director') {
     // Runway Gen-4 / Hailuo / HappyWan style: Camera -> Action -> Environment -> Look -> Audio
     const lines: string[] = [];
@@ -167,8 +186,19 @@ export function buildPromptForModel(
       lines.push(ensureSentence(`Audio: ${audio}`));
     }
     prompt = lines.join('\n');
+  } else if (modelId === 'pika') {
+    // Pika 2.2: crisp visual-impact segments with punchy framing and SFX
+    const subjectLine = stripTrailingPunctuation(subject);
+    const segments = [
+      env ? `${subjectLine} — ${smartLowerFirst(env)}` : subjectLine,
+      [camera, lens].filter(Boolean).join(', '),
+      [lighting, grade].filter(Boolean).join(', '),
+      pacing,
+      model.supportsAudio && audio ? `SFX: ${audio}` : ''
+    ].filter(Boolean);
+    prompt = segments.map((segment) => ensureSentence(segment)).join(' ');
   } else {
-    // Kling 2.0 / Pika style: high-clarity kinetic segments
+    // Kling 2.0: high-clarity kinetic motion-physics segments
     const subjectLine = stripTrailingPunctuation(subject);
     const segments = [
       env ? `${subjectLine}, in ${smartLowerFirst(env)}` : subjectLine,
@@ -262,6 +292,13 @@ export function lintPrompt(
     warnings.push({
       severity: 'tip',
       message: 'No environment set — adding a specific location, time of day, or surface texture anchors visual consistency.'
+    });
+  }
+
+  if (draft.aspectRatio && !model.aspectRatios.includes(draft.aspectRatio)) {
+    warnings.push({
+      severity: 'tip',
+      message: `${model.name} typically supports ${model.aspectRatios.join(', ')} — check your aspect ratio before generating.`
     });
   }
 
