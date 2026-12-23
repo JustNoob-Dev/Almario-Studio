@@ -159,12 +159,19 @@ export const App: React.FC = () => {
             onOpenGallery={() => setTab('gallery')} onOpenImageGallery={() => setTab('imageGallery')} onOpenStoryboard={() => setTab('storyboard')} onOpenVault={() => setTab('vault')} />
         )}
 
-        {tab === 'studio' && <>
+        {tab === 'studio' && <div className="video-builder-page">
+          <div className="page-heading">
+            <div>
+              <span className="launchpad-eyebrow">VIDEO WORKSPACE</span>
+              <h1>Create a video prompt</h1>
+              <p className="muted">Choose a model, shape the shot details, and copy or save your formatted prompt.</p>
+            </div>
+          </div>
           <ModelSelector selectedModel={selectedModel} onSelect={setSelectedModel} />
           <ShotBuilder selectedModel={selectedModel} draft={draft} activeSampleTitle={activeSampleTitle}
             onChangeDraft={setDraft} onReset={() => { setDraft(EMPTY_DRAFT); setActiveSampleTitle(null); }}
             onSaveToVault={handleSaveVideo} />
-        </>}
+        </div>}
 
         {tab === 'storyboard' && <StoryboardBuilder selectedModel={selectedModel} onSelectModel={setSelectedModel} />}
 

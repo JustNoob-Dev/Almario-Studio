@@ -155,40 +155,55 @@ export const PromptVault: React.FC<PromptVaultProps> = ({
 
   if (items.length === 0) {
     return (
-      <section className="panel" style={{ textAlign: 'center', padding: '3rem 1.5rem' }}>
-        <h2 style={{ fontSize: '1.2rem', marginBottom: '.4rem' }}>Your Prompt Vault is Empty</h2>
-        <p className="muted" style={{ margin: '0 0 1rem' }}>
-          Save prompts from either builder to keep your image and video ideas handy in this browser.
-        </p>
-        {hiddenFileInput}
-        <button type="button" className="btn btn-sm" onClick={() => fileInputRef.current?.click()}>
-          Import backup
-        </button>
-        {status && (
-          <p
-            role="status"
-            aria-live="polite"
-            className={status.tone === 'error' ? 'copy-feedback-error' : 'muted'}
-            style={{ margin: '.75rem 0 0', fontSize: '.82rem' }}
-          >
-            {status.message}
+      <section aria-label="Saved Prompt Vault">
+        <div className="page-heading" style={{ marginBottom: '1.1rem' }}>
+          <div>
+            <span className="launchpad-eyebrow">LIBRARY</span>
+            <h1>Prompt Vault</h1>
+            <p className="muted">Your saved image and video prompts stored in this browser.</p>
+          </div>
+        </div>
+        <div className="panel" style={{ textAlign: 'center', padding: '2.75rem 1.5rem' }}>
+          <h2 style={{ fontSize: '1.1rem', marginBottom: '.4rem' }}>Your Prompt Vault is empty</h2>
+          <p className="muted" style={{ margin: '0 0 1rem' }}>
+            Save prompts from either builder to keep your image and video ideas handy here.
           </p>
-        )}
-        {!storageAvailable && (
-          <p className="muted" style={{ margin: '.6rem 0 0', fontSize: '.8rem' }}>
-            Browser storage is unavailable — changes may not persist after reload.
-          </p>
-        )}
+          {hiddenFileInput}
+          <button type="button" className="btn btn-sm" onClick={() => fileInputRef.current?.click()}>
+            Import backup
+          </button>
+          {status && (
+            <p
+              role="status"
+              aria-live="polite"
+              className={status.tone === 'error' ? 'copy-feedback-error' : 'muted'}
+              style={{ margin: '.75rem 0 0', fontSize: '.82rem' }}
+            >
+              {status.message}
+            </p>
+          )}
+          {!storageAvailable && (
+            <p className="muted" style={{ margin: '.6rem 0 0', fontSize: '.8rem' }}>
+              Browser storage is unavailable — changes may not persist after reload.
+            </p>
+          )}
+        </div>
       </section>
     );
   }
 
   return (
     <section aria-label="Saved Prompt Vault">
-      <div className="flex-between" style={{ marginBottom: '.75rem' }}>
-        <h2 style={{ fontSize: '1.35rem', margin: 0 }}>
-          Saved Prompt Vault ({hasActiveFilter ? `${filtered.length} of ${items.length}` : items.length})
-        </h2>
+      <div className="page-heading" style={{ marginBottom: '1rem' }}>
+        <div>
+          <span className="launchpad-eyebrow">LIBRARY</span>
+          <h1>Prompt Vault</h1>
+          <p className="muted">
+            {hasActiveFilter
+              ? `Showing ${filtered.length} of ${items.length} saved prompts`
+              : `${items.length} saved ${items.length === 1 ? 'prompt' : 'prompts'} in this browser`}
+          </p>
+        </div>
         <div className="flex-row" style={{ gap: '.45rem' }}>
           {hiddenFileInput}
           <button type="button" className="btn btn-sm" disabled={items.length === 0} onClick={handleExport}>

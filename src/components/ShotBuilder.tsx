@@ -10,7 +10,6 @@ import {
   X
 } from 'lucide-react';
 import {
-  ASPECT_RATIOS,
   CAMERA_MOVEMENTS,
   COLOR_GRADES,
   LENS_FRAMINGS,
@@ -77,6 +76,9 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
 
   const model = MODEL_BY_ID[selectedModel];
   const formatted = buildPromptForModel(draft, selectedModel);
+  const ratioOptions = model.aspectRatios.includes(draft.aspectRatio)
+    ? model.aspectRatios
+    : [draft.aspectRatio, ...model.aspectRatios].filter(Boolean);
 
   const update = (patch: Partial<ShotDraft>) => onChangeDraft({ ...draft, ...patch });
 
@@ -132,8 +134,8 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
         <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
           <div className="flex-between">
             <div>
-              <h2 style={{ fontSize: '1.2rem', marginBottom: '0.15rem' }}>
-                2. Visual Shot Builder
+              <h2 style={{ fontSize: '1.12rem', marginBottom: '0.15rem' }}>
+                Shot details
               </h2>
               {activeSampleTitle && (
                 <span className="pill pill-amber">Remixing: {activeSampleTitle}</span>
@@ -225,7 +227,7 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
           <div>
             <span className="field-label">Aspect Ratio</span>
             <div className="chip-group">
-              {ASPECT_RATIOS.map((ar) => (
+              {ratioOptions.map((ar) => (
                 <button
                   key={ar}
                   type="button"
@@ -447,7 +449,12 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
                       <button
                         type="button"
                         className="btn btn-sm"
-                        onClick={async () => { const success = await copyTextToClipboard(res.prompt); setCopiedCompareModel(success ? m.id : null); setCopyError(success ? '' : 'Clipboard access was blocked. Select the prompt text and copy it manually.'); }}
+                        onClick={async () => {
+                          const success = await copyTextToClipboard(res.prompt);
+                          setCopiedCompareModel(success ? m.id : null);
+                          setCopyError(success ? '' : 'Clipboard access was blocked. Select the prompt text and copy it manually.');
+                          if (success) window.setTimeout(() => setCopiedCompareModel((cur) => (cur === m.id ? null : cur)), 2000);
+                        }}
                       >
                         {copiedCompareModel === m.id ? <Check size={12} /> : <Copy size={12} />} {copiedCompareModel === m.id ? 'Copied' : 'Copy'}
                       </button>

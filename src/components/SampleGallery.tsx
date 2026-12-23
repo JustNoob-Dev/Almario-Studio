@@ -64,14 +64,13 @@ export const SampleGallery: React.FC<SampleGalleryProps> = ({
   };
 
   return (
-    <section aria-label="Sample Video Reel Gallery">
-      <div className="flex-between" style={{ marginBottom: '1rem' }}>
+    <section aria-label="Video Inspiration Gallery">
+      <div className="page-heading" style={{ marginBottom: '1rem' }}>
         <div>
-          <h2 style={{ fontSize: '1.35rem', marginBottom: '0.2rem' }}>
-            Sample Shot Reel Gallery
-          </h2>
-          <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>
-            Click any sample shot to load its full camera, lighting &amp; audio breakdown into the Studio — or copy it formatted for{' '}
+          <span className="launchpad-eyebrow">VIDEO INSPIRATION</span>
+          <h1>Video Inspiration</h1>
+          <p className="muted">
+            Load a cinematic shot into Video Builder — or copy it formatted for{' '}
             <strong style={{ color: 'var(--amber-bright)' }}>
               {MODEL_BY_ID[selectedModel].name}
             </strong>
