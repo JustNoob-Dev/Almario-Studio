@@ -93,7 +93,7 @@ export const App: React.FC = () => {
       <header className="studio-header">
         <div className="studio-header-inner">
           <button type="button" className="brand-btn" onClick={() => setTab('dashboard')} aria-label="Almario Studio home">
-            <span className="brand-icon" aria-hidden="true">AS</span>
+            <img src="/almario-mark.png" alt="" className="brand-logo" width={36} height={36} />
             <div style={{ textAlign: 'left' }}>
               <div className="font-display" style={{ fontSize: '1.15rem', fontWeight: 700 }}>Almario Studio</div>
               <div className="faint" style={{ fontSize: '0.74rem' }}>Your creative AI workspace</div>
