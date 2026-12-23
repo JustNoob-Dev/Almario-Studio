@@ -107,7 +107,6 @@ export const Dashboard: React.FC<DashboardProps> = (props) => {
           </button>
         </div>
       </section>
-      <p className="launchpad-footer">Simple tools. Better prompts. Your creative flow.</p>
     </section>
   );
 };

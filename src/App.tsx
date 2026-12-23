@@ -112,17 +112,6 @@ export const App: React.FC = () => {
       <header className="studio-header">
         <div className="studio-header-inner">
           <div className="header-left">
-            <button
-              ref={menuButtonRef}
-              type="button"
-              className="icon-btn"
-              aria-expanded={navOpen}
-              aria-controls="studio-drawer"
-              aria-label={navOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              onClick={() => setNavOpen((open) => !open)}
-            >
-              <Menu size={18} />
-            </button>
             <button type="button" className="brand-btn" onClick={() => navigateTab('dashboard')} aria-label="Almario Studio home">
               <img src="/almario-mark.png" alt="" className="brand-logo" width={30} height={30} />
               <div className="brand-copy">
@@ -130,8 +119,24 @@ export const App: React.FC = () => {
                 <div className="brand-subtitle">Creative AI workspace</div>
               </div>
             </button>
+            {tab !== 'dashboard' && (
+              <>
+                <span className="header-crumb" aria-hidden="true">/</span>
+                <span className="header-current-view">{NAV_TAB_LABELS[tab]}</span>
+              </>
+            )}
           </div>
-          <span className="header-current-view">{NAV_TAB_LABELS[tab]}</span>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="icon-btn"
+            aria-expanded={navOpen}
+            aria-controls="studio-drawer"
+            aria-label={navOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setNavOpen((open) => !open)}
+          >
+            <Menu size={18} />
+          </button>
         </div>
       </header>
 
@@ -202,6 +207,19 @@ export const App: React.FC = () => {
             storageAvailable={vaultStorageOk} />
         )}
       </main>
+
+      <footer className="studio-footer">
+        <div className="studio-footer-inner">
+          <span>© 2026 Justin Marc · Built by hand in Cavite, PH.</span>
+          <button
+            type="button"
+            className="footer-top-btn"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          >
+            Back to top ↑
+          </button>
+        </div>
+      </footer>
     </div>
   );
 };
