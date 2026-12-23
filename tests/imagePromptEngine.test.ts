@@ -35,4 +35,17 @@ describe('Image prompt engine', () => {
     const second = polishImageIdea(first);
     expect(second).toBe(first);
   });
+  it('flags omitted negative prompts and non-Ideogram exact text in warnings', () => {
+    const gpt = buildImagePrompt(draft, 'gpt-image');
+    expect(gpt.warnings.some((w) => w.message.includes('separate negative prompt field'))).toBe(true);
+    expect(gpt.warnings.some((w) => w.message.includes('Exact text rendering can vary'))).toBe(true);
+
+    const ideogram = buildImagePrompt(draft, 'ideogram');
+    expect(ideogram.warnings.some((w) => w.message.includes('Exact text rendering can vary'))).toBe(false);
+    expect(ideogram.warnings.some((w) => w.message.includes('separate negative prompt field'))).toBe(false);
+  });
+  it('tips when the image subject is very short', () => {
+    const short = buildImagePrompt({ ...draft, subject: 'Red apple', textInImage: '', negativePrompt: '' }, 'flux');
+    expect(short.warnings.some((w) => w.severity === 'tip' && w.message.includes('very short'))).toBe(true);
+  });
 });

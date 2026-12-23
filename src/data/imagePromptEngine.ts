@@ -12,6 +12,11 @@ export interface ImagePromptDraft {
   negativePrompt: string;
 }
 
+export interface ImagePromptWarning {
+  severity: 'tip' | 'warning';
+  message: string;
+}
+
 export interface FormattedImagePrompt {
   modelId: ImageModelId;
   prompt: string;
@@ -19,6 +24,7 @@ export interface FormattedImagePrompt {
   wordCount: number;
   aspectRatio: string;
   modelGuidance: string;
+  warnings: ImagePromptWarning[];
 }
 
 const clean = (value: string) => value.trim().replace(/\s+/g, ' ');
@@ -69,6 +75,50 @@ export function polishImageIdea(idea: string): string {
   }
 
   return `${subject}. Make the main subject clear and recognizable, with intentional framing, believable materials and textures, coherent lighting, and ${focusHint}.`;
+}
+
+export function lintImagePrompt(
+  draft: ImagePromptDraft,
+  modelId: ImageModelId,
+  compiledPrompt: string
+): ImagePromptWarning[] {
+  const model = IMAGE_MODEL_BY_ID[modelId];
+  const warnings: ImagePromptWarning[] = [];
+  const subject = clean(draft.subject);
+
+  if (!subject) return warnings;
+
+  if (subject.split(/\s+/).length < 5) {
+    warnings.push({
+      severity: 'tip',
+      message:
+        'Your subject description is very short — add key materials, setting, or posture, or click "Polish idea".'
+    });
+  }
+
+  const wordCount = compiledPrompt.split(/\s+/).filter(Boolean).length;
+  if (wordCount > 120) {
+    warnings.push({
+      severity: 'warning',
+      message: `Prompt is ${wordCount} words — very long prompts can dilute key details in ${model.name}. Aim for focused visual direction.`
+    });
+  }
+
+  if (clean(draft.textInImage) && modelId !== 'ideogram') {
+    warnings.push({
+      severity: 'tip',
+      message: `Exact text rendering can vary in ${model.name} — verify spelling after generating, or try Ideogram for typography-heavy layouts.`
+    });
+  }
+
+  if (clean(draft.negativePrompt) && !model.supportsNegativePrompt) {
+    warnings.push({
+      severity: 'tip',
+      message: `${model.name} does not use a separate negative prompt field — your exclusions were omitted. Describe what should appear in frame instead.`
+    });
+  }
+
+  return warnings;
 }
 
 export function buildImagePrompt(draft: ImagePromptDraft, modelId: ImageModelId): FormattedImagePrompt {
@@ -179,12 +229,15 @@ export function buildImagePrompt(draft: ImagePromptDraft, modelId: ImageModelId)
     }
   }
 
+  const warnings = lintImagePrompt(draft, modelId, prompt);
+
   return {
     modelId,
     prompt,
     negativePrompt,
     wordCount: prompt ? prompt.split(/\s+/).filter(Boolean).length : 0,
     aspectRatio,
-    modelGuidance: model.promptGuidance
+    modelGuidance: model.promptGuidance,
+    warnings
   };
 }

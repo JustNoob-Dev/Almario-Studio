@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Bookmark, Check, ChevronDown, ChevronRight, Copy, Film, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronRight, Copy, Plus, Trash2 } from 'lucide-react';
 import { CAMERA_MOVEMENTS, COLOR_GRADES, LENS_FRAMINGS, LIGHTING_MOODS, MOTION_PACINGS } from '../data/builderOptions';
 import { MODEL_BY_ID, VIDEO_MODELS, type VideoModelId } from '../data/models';
 import { compileStoryboard, createStoryboardProject, createStoryboardScene, formatStoryboardForExport, isValidStoryboardProject, type StoryboardProject, type StoryboardScene } from '../data/storyboardEngine';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 const STORAGE_KEY='almario_studio_storyboards_v1';
 const makeId=()=>globalThis.crypto?.randomUUID?.()??`scene-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -30,7 +31,7 @@ export const StoryboardBuilder:React.FC<Props>=({selectedModel,onSelectModel})=>
  const removeScene=(sceneId:string)=>{if(!activeProject||activeProject.scenes.length<=1)return;updateProject((p)=>({...p,updatedAt:new Date().toISOString(),scenes:p.scenes.filter((s)=>s.id!==sceneId)}));if(openSceneId===sceneId)setOpenSceneId(null);};
  const moveScene=(index:number,direction:-1|1)=>{if(!activeProject)return;const next=index+direction;if(next<0||next>=activeProject.scenes.length)return;updateProject((p)=>{const scenes=[...p.scenes];[scenes[index],scenes[next]]=[scenes[next],scenes[index]];return{...p,updatedAt:new Date().toISOString(),scenes};});};
  const deleteProject=()=>{if(!activeProject)return;if(!confirmDelete){setConfirmDelete(true);return;}const remaining=projects.filter((p)=>p.id!==activeId);setProjects(remaining);setActiveId(remaining[0]?.id??'');setOpenSceneId(null);setConfirmDelete(false);};
- const copyAll=async()=>{if(!activeProject)return;try{if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(formatStoryboardForExport(activeProject,selectedModel));setCopyStatus('success');}catch{setCopyStatus('error');}};
+ const copyAll=async()=>{if(!activeProject)return;const success=await copyTextToClipboard(formatStoryboardForExport(activeProject,selectedModel));setCopyStatus(success?'success':'error');};
  const updateDraft=(scene:StoryboardScene,patch:Partial<StoryboardScene['draft']>)=>updateScene(scene.id,{draft:{...scene.draft,...patch}});
  return <section className="storyboard-workspace">
   <div className="storyboard-heading"><div><span className="launchpad-eyebrow">MULTI-SCENE WORKSPACE</span><h1>Storyboard Builder</h1><p className="muted">Build a sequence scene by scene, then copy model-ready prompts for production.</p></div><button type="button" className="btn btn-amber" onClick={createProject}><Plus size={15}/> New storyboard</button></div>

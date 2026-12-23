@@ -8,6 +8,7 @@ import {
 } from '../data/samples';
 import { MODEL_BY_ID, type VideoModelId } from '../data/models';
 import { buildPromptForModel } from '../data/promptEngine';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { SampleMotionPreview } from './SampleMotionPreview';
 
 interface SampleGalleryProps {
@@ -23,6 +24,7 @@ export const SampleGallery: React.FC<SampleGalleryProps> = ({
   const [search, setSearch] = useState('');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState('');
 
   const filtered = SAMPLE_SHOTS.filter((s) => {
     const matchesCat = category === 'All' || s.category === category;
@@ -51,7 +53,12 @@ export const SampleGallery: React.FC<SampleGalleryProps> = ({
       },
       selectedModel
     );
-    await navigator.clipboard.writeText(formatted.prompt);
+    const success = await copyTextToClipboard(formatted.prompt);
+    if (!success) {
+      setCopyError('Clipboard access was blocked. Open the shot and copy the prompt text manually.');
+      return;
+    }
+    setCopyError('');
     setCopiedId(sample.id);
     setTimeout(() => setCopiedId(null), 2000);
   };
@@ -103,6 +110,8 @@ export const SampleGallery: React.FC<SampleGalleryProps> = ({
           </button>
         ))}
       </div>
+
+      {copyError && <p className="copy-feedback-error" role="status" aria-live="polite" style={{ marginBottom: '0.9rem' }}>{copyError}</p>}
 
       <div className="sample-grid">
         {filtered.map((sample) => {
