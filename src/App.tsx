@@ -210,7 +210,7 @@ export const App: React.FC = () => {
 
       <footer className="studio-footer">
         <div className="studio-footer-inner">
-          <span>© 2026 Justin Marc · Built by hand in Cavite, PH.</span>
+          <span>© 2026 Justin Marc</span>
           <button
             type="button"
             className="footer-top-btn"
