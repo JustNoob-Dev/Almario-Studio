@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bookmark,
@@ -7,12 +7,9 @@ import {
   Copy,
   Info,
   RotateCcw,
-  Sparkles,
-  Wand2,
   X
 } from 'lucide-react';
 import {
-  ASPECT_RATIOS,
   CAMERA_MOVEMENTS,
   COLOR_GRADES,
   LENS_FRAMINGS,
@@ -26,6 +23,7 @@ import {
   expandRoughIdea,
   type ShotDraft
 } from '../data/promptEngine';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 interface ShotBuilderProps {
   selectedModel: VideoModelId;
@@ -48,9 +46,39 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
   const [copiedNeg, setCopiedNeg] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [copyError, setCopyError] = useState('');
+  const [copiedCompareModel, setCopiedCompareModel] = useState<string | null>(null);
+  const compareTriggerRef = useRef<HTMLButtonElement>(null);
+  const compareDialogRef = useRef<HTMLDivElement>(null);
+  const closeDialogRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!compareOpen) return;
+    closeDialogRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setCompareOpen(false);
+        compareTriggerRef.current?.focus();
+        return;
+      }
+      if (event.key === 'Tab') {
+        const focusable = compareDialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])');
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [compareOpen]);
 
   const model = MODEL_BY_ID[selectedModel];
   const formatted = buildPromptForModel(draft, selectedModel);
+  const ratioOptions = model.aspectRatios.includes(draft.aspectRatio)
+    ? model.aspectRatios
+    : [draft.aspectRatio, ...model.aspectRatios].filter(Boolean);
 
   const update = (patch: Partial<ShotDraft>) => onChangeDraft({ ...draft, ...patch });
 
@@ -72,14 +100,18 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
 
   const handleCopyPrompt = async () => {
     if (!formatted.prompt) return;
-    await navigator.clipboard.writeText(formatted.prompt);
+    const success = await copyTextToClipboard(formatted.prompt);
+    if (!success) { setCopyError('Clipboard access was blocked. Select the prompt text and copy it manually.'); return; }
+    setCopyError('');
     setCopiedMain(true);
     setTimeout(() => setCopiedMain(false), 2000);
   };
 
   const handleCopyNeg = async () => {
     if (!formatted.negativePrompt) return;
-    await navigator.clipboard.writeText(formatted.negativePrompt);
+    const success = await copyTextToClipboard(formatted.negativePrompt);
+    if (!success) { setCopyError('Clipboard access was blocked. Select the negative prompt and copy it manually.'); return; }
+    setCopyError('');
     setCopiedNeg(true);
     setTimeout(() => setCopiedNeg(false), 2000);
   };
@@ -102,8 +134,8 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
         <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
           <div className="flex-between">
             <div>
-              <h2 style={{ fontSize: '1.2rem', marginBottom: '0.15rem' }}>
-                2. Visual Shot Builder
+              <h2 style={{ fontSize: '1.12rem', marginBottom: '0.15rem' }}>
+                Shot details
               </h2>
               {activeSampleTitle && (
                 <span className="pill pill-amber">Remixing: {activeSampleTitle}</span>
@@ -127,7 +159,7 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
                 onClick={handleExpandIdea}
                 title="Expand a short 1-line idea into a full cinematic shot"
               >
-                <Wand2 size={13} color="var(--amber)" /> Expand Rough Idea
+                Expand Rough Idea
               </button>
             </div>
             <textarea
@@ -195,7 +227,7 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
           <div>
             <span className="field-label">Aspect Ratio</span>
             <div className="chip-group">
-              {ASPECT_RATIOS.map((ar) => (
+              {ratioOptions.map((ar) => (
                 <button
                   key={ar}
                   type="button"
@@ -254,7 +286,7 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
             <div className="flex-between" style={{ marginBottom: '0.75rem' }}>
               <div>
                 <span className="pill pill-amber" style={{ marginBottom: '0.35rem' }}>
-                  <Sparkles size={11} /> Ready to Paste · {model.name}
+                  Ready to Paste · {model.name}
                 </span>
                 <h2 style={{ fontSize: '1.18rem', marginBottom: 0 }}>
                   Formatted Video Prompt
@@ -299,10 +331,13 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
                 className="btn"
                 disabled={!formatted.prompt}
                 onClick={() => setCompareOpen(true)}
+                ref={compareTriggerRef}
               >
                 <Columns size={14} /> Compare Models
               </button>
             </div>
+
+            {copyError && <p className="copy-feedback-error" role="status" aria-live="polite">{copyError}</p>}
 
             {/* Negative Prompt Output */}
             {formatted.negativePrompt && (
@@ -382,7 +417,7 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
           aria-label="Compare prompt across AI video models"
           onClick={() => setCompareOpen(false)}
         >
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-card" ref={compareDialogRef} onClick={(e) => e.stopPropagation()}>
             <div className="flex-between" style={{ marginBottom: '1rem' }}>
               <h2 style={{ margin: 0, fontSize: '1.2rem' }}>
                 Same Shot Formatted Across All Models
@@ -390,7 +425,9 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
-                onClick={() => setCompareOpen(false)}
+                aria-label="Close model comparison"
+                ref={closeDialogRef}
+                onClick={() => { setCompareOpen(false); compareTriggerRef.current?.focus(); }}
               >
                 <X size={16} />
               </button>
@@ -412,9 +449,14 @@ export const ShotBuilder: React.FC<ShotBuilderProps> = ({
                       <button
                         type="button"
                         className="btn btn-sm"
-                        onClick={() => void navigator.clipboard.writeText(res.prompt)}
+                        onClick={async () => {
+                          const success = await copyTextToClipboard(res.prompt);
+                          setCopiedCompareModel(success ? m.id : null);
+                          setCopyError(success ? '' : 'Clipboard access was blocked. Select the prompt text and copy it manually.');
+                          if (success) window.setTimeout(() => setCopiedCompareModel((cur) => (cur === m.id ? null : cur)), 2000);
+                        }}
                       >
-                        <Copy size={12} /> Copy
+                        {copiedCompareModel === m.id ? <Check size={12} /> : <Copy size={12} />} {copiedCompareModel === m.id ? 'Copied' : 'Copy'}
                       </button>
                     </div>
                     <div className="font-mono" style={{ fontSize: '0.8rem', whiteSpace: 'pre-wrap' }}>

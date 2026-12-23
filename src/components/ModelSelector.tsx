@@ -15,7 +15,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
     <section aria-label="AI Video Generator Models">
       <div className="flex-between" style={{ marginBottom: '0.65rem' }}>
         <span className="field-label" style={{ marginBottom: 0 }}>
-          1. Pick Target AI Video Generator
+          Target Video Model
         </span>
         <span className="faint" style={{ fontSize: '0.8rem' }}>
           Prompt syntax, audio cues &amp; negative prompts adapt automatically

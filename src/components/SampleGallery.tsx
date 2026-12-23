@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, Play, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Check, Copy, Play, Search, SlidersHorizontal } from 'lucide-react';
 import {
   SAMPLE_CATEGORIES,
   SAMPLE_SHOTS,
@@ -8,6 +8,7 @@ import {
 } from '../data/samples';
 import { MODEL_BY_ID, type VideoModelId } from '../data/models';
 import { buildPromptForModel } from '../data/promptEngine';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { SampleMotionPreview } from './SampleMotionPreview';
 
 interface SampleGalleryProps {
@@ -23,6 +24,7 @@ export const SampleGallery: React.FC<SampleGalleryProps> = ({
   const [search, setSearch] = useState('');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState('');
 
   const filtered = SAMPLE_SHOTS.filter((s) => {
     const matchesCat = category === 'All' || s.category === category;
@@ -51,20 +53,24 @@ export const SampleGallery: React.FC<SampleGalleryProps> = ({
       },
       selectedModel
     );
-    await navigator.clipboard.writeText(formatted.prompt);
+    const success = await copyTextToClipboard(formatted.prompt);
+    if (!success) {
+      setCopyError('Clipboard access was blocked. Open the shot and copy the prompt text manually.');
+      return;
+    }
+    setCopyError('');
     setCopiedId(sample.id);
     setTimeout(() => setCopiedId(null), 2000);
   };
 
   return (
-    <section aria-label="Sample Video Reel Gallery">
-      <div className="flex-between" style={{ marginBottom: '1rem' }}>
+    <section aria-label="Video Inspiration Gallery">
+      <div className="page-heading" style={{ marginBottom: '1rem' }}>
         <div>
-          <h2 style={{ fontSize: '1.35rem', marginBottom: '0.2rem' }}>
-            Sample Shot Reel Gallery
-          </h2>
-          <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>
-            Click any sample shot to load its full camera, lighting &amp; audio breakdown into the Studio — or copy it formatted for{' '}
+          <span className="launchpad-eyebrow">VIDEO INSPIRATION</span>
+          <h1>Video Inspiration</h1>
+          <p className="muted">
+            Load a cinematic shot into Video Builder — or copy it formatted for{' '}
             <strong style={{ color: 'var(--amber-bright)' }}>
               {MODEL_BY_ID[selectedModel].name}
             </strong>
@@ -103,6 +109,8 @@ export const SampleGallery: React.FC<SampleGalleryProps> = ({
           </button>
         ))}
       </div>
+
+      {copyError && <p className="copy-feedback-error" role="status" aria-live="polite" style={{ marginBottom: '0.9rem' }}>{copyError}</p>}
 
       <div className="sample-grid">
         {filtered.map((sample) => {
@@ -166,7 +174,7 @@ export const SampleGallery: React.FC<SampleGalleryProps> = ({
 
                 <div className="flex-row" style={{ gap: '0.35rem' }}>
                   <span className="pill">
-                    <Sparkles size={10} /> Best on {recModel.name}
+                    Best on {recModel.name}
                   </span>
                   {sample.tags.slice(0, 3).map((tag) => (
                     <span key={tag} className="pill">

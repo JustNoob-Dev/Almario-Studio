@@ -5,7 +5,9 @@ export type VideoModelId =
   | 'kling2'
   | 'luma'
   | 'hailuo'
-  | 'pika';
+  | 'pika'
+  | 'happywan'
+  | 'muse-video-2';
 
 export interface VideoModelSpec {
   id: VideoModelId;
@@ -153,6 +155,43 @@ export const VIDEO_MODELS: VideoModelSpec[] = [
     ],
     defaultNegative: 'muddy lighting, unreadable text, choppy frame rate, watermark',
     accentColor: '#facc15'
+  }  ,{
+    id: 'happywan',
+    name: 'HappyWan',
+    vendor: 'Alibaba Cloud',
+    tagline: 'Long-form cinematic video with multimodal references, scene continuity, dialogue, and sound',
+    maxDuration: '2–45s',
+    aspectRatios: ['21:9', '16:9', '4:3', '1:1', '3:4', '9:16'],
+    supportsAudio: true,
+    supportsNegativePrompt: false,
+    promptStyle: 'structured_director',
+    strengths: ['Longer multi-shot narratives', 'Image, video, and audio references', 'Character and scene continuity'],
+    tips: [
+      'Describe the subject, setting, action, camera, and sound clearly.',
+      'For longer sequences, use explicit time ranges and keep consecutive beats continuous.',
+      'Assign each reference a clear role, such as character, setting, motion, or audio.'
+    ],
+    defaultNegative: '',
+    accentColor: '#a3a3a3'
+  },
+  {
+    id: 'muse-video-2',
+    name: 'Muse Video 2',
+    vendor: 'Meta',
+    tagline: 'Cinematic video with generated audio, reference media, and shot continuation',
+    maxDuration: '4–30s',
+    aspectRatios: ['21:9', '16:9', '4:3', '1:1', '3:4', '9:16'],
+    supportsAudio: true,
+    supportsNegativePrompt: false,
+    promptStyle: 'natural_prose',
+    strengths: ['Synchronized dialogue and sound effects', 'Character and style references', 'Clip continuation and editing'],
+    tips: [
+      'Write the prompt like a clear film shot: who, where, what happens, camera, and sound.',
+      'Put spoken dialogue in quotation marks and identify the speaker.',
+      'For a longer clip, divide the action into consecutive timed beats.'
+    ],
+    defaultNegative: '',
+    accentColor: '#d4d4d8'
   }
 ];
 
