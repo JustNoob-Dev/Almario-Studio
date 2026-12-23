@@ -52,7 +52,8 @@ export function createStoryboardProject(id: string, now = new Date().toISOString
 }
 export function compileStoryboard(project: StoryboardProject, modelId: VideoModelId): CompiledStoryboardScene[] {
   const model = MODEL_BY_ID[modelId];
-  const maxDuration = Number.parseInt(model.maxDuration, 10);
+  const durationNumbers = model.maxDuration.match(/\d+/g)?.map((n) => Number.parseInt(n, 10)) ?? [];
+  const maxDuration = durationNumbers.length ? Math.max(...durationNumbers) : Number.POSITIVE_INFINITY;
   return project.scenes.map((scene) => {
     const result = buildPromptForModel(scene.draft, modelId);
     const warnings: string[] = [];

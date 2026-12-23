@@ -10,4 +10,29 @@ describe('Image prompt engine', () => {
   it('polishes a short idea into a more descriptive starting point', () => { const result=polishImageIdea('A red sports car in the rain'); expect(result).toContain('A red sports car in the rain'); expect(result).toContain('believable materials and textures'); });
   it('does not expand an empty idea', () => { expect(polishImageIdea('   ')).toBe(''); });
   it('preserves custom exclusions and adds typo protection for Ideogram text', () => { const result=buildImagePrompt(draft,'ideogram'); expect(result.negativePrompt).toContain('misspelled text'); expect(result.negativePrompt).toContain('distorted label'); });
+  it('formats GPT Image and FLUX in natural prose without colon form labels', () => {
+    const gpt = buildImagePrompt(draft, 'gpt-image');
+    const flux = buildImagePrompt(draft, 'flux');
+    expect(gpt.prompt).not.toContain('Visual style:');
+    expect(gpt.prompt).not.toContain('Composition:');
+    expect(flux.prompt).toContain('rendered in a photorealistic style');
+    expect(flux.prompt).toContain('framed with a centered subject composition');
+    expect(gpt.prompt).not.toBe(flux.prompt);
+  });
+  it('formats Midjourney compactly without form labels', () => {
+    const mj = buildImagePrompt(draft, 'midjourney');
+    expect(mj.prompt).not.toContain('Visual style:');
+    expect(mj.prompt).toContain('dramatic studio lighting');
+    expect(mj.prompt).toContain('--ar 4:5');
+  });
+  it('deduplicates Stable Diffusion tags and negative exclusions case-insensitively', () => {
+    const sd = buildImagePrompt({ ...draft, visualStyle: 'photorealistic, Photorealistic', negativePrompt: 'Blurry, blurry, watermark' }, 'stable-diffusion');
+    expect(sd.prompt.match(/photorealistic/gi)).toHaveLength(1);
+    expect(sd.negativePrompt).toBe('Blurry, watermark');
+  });
+  it('does not double-expand an already polished image idea', () => {
+    const first = polishImageIdea('A glass perfume bottle on stone');
+    const second = polishImageIdea(first);
+    expect(second).toBe(first);
+  });
 });

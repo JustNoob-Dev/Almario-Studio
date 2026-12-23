@@ -77,4 +77,49 @@ describe('additional video model prompt formats', () => {
     expect(res.prompt).not.toContain('Audio:');
     expect(res.warnings.some((warning) => warning.message.includes('does not natively generate'))).toBe(false);
   });
+
+  it('uses natural articles, preserves acronyms, and separates lighting from pacing/grade in prose', () => {
+    const res = buildPromptForModel(
+      {
+        ...sampleDraft,
+        subjectAction: 'NASA rover crosses dusty red dunes',
+        cameraId: '',
+        lensId: '24mm-wide'
+      },
+      'sora'
+    );
+    expect(res.prompt).toContain('Captured with an expansive 24mm wide-angle');
+    expect(res.prompt).toContain('NASA rover crosses dusty red dunes');
+    expect(res.prompt).toContain('Lighting features');
+    expect(res.prompt).toContain('Motion runs in');
+    expect(res.prompt).toContain('Color is graded with');
+    expect(res.prompt).not.toContain('Illuminated by');
+  });
+
+  it('lists all audio-capable models dynamically in the omitted-audio warning', () => {
+    const res = buildPromptForModel(sampleDraft, 'sora');
+    const audioWarning = res.warnings.find((w) => w.message.includes('does not natively generate'));
+    expect(audioWarning?.message).toContain('HappyWan');
+    expect(audioWarning?.message).toContain('Muse Video 2');
+  });
+
+  it('does not double-expand an already expanded video idea', () => {
+    const first = expandRoughIdea('espresso pouring in slow motion');
+    const second = expandRoughIdea(first.subjectAction);
+    expect(second.subjectAction).toBe(first.subjectAction);
+    expect(second.environment).toBe('');
+  });
+
+  it('expands vehicle and portrait ideas with tailored sensory detail', () => {
+    const vehicle = expandRoughIdea('a sports car drifting at night');
+    const portrait = expandRoughIdea('a chef plating a dish');
+    expect(vehicle.subjectAction).toContain('momentum');
+    expect(portrait.subjectAction).toContain('micro-expressions');
+  });
+
+  it('avoids awkward "A shot on" phrasing in Veo 3 when only a lens is selected', () => {
+    const res = buildPromptForModel({ ...sampleDraft, cameraId: '', lensId: '35mm-anamorphic' }, 'veo3');
+    expect(res.prompt.startsWith('Shot on 35mm anamorphic')).toBe(true);
+    expect(res.prompt).not.toContain('A shot on');
+  });
 });
